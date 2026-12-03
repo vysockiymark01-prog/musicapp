@@ -226,6 +226,8 @@ html,body{overscroll-behavior-y:contain;}
       </div>
     </div>
 
+    <p id="micHint" role="status" hidden></p>
+
     <div class="cents-meter" id="centsMeter">
       <div class="cents-zone"></div>
       <div class="cents-mid"></div>
@@ -355,7 +357,12 @@ const L = {
     tabs:['🎵 Нота','🎼 Гамма','🎶 Мелодия'],
     reg:['Низкий','Средний','Высокий'],
     ok:'Верно', err:'Ошибок', tot:'Всего',
-    micOn:'Микрофон включён', micOff:'Включить микрофон', micError:'Нет доступа к микрофону',
+    micOn:'Микрофон включён', micOff:'Включить микрофон', micError:'Не удалось включить микрофон',
+    micDenied:'Разреши микрофон в настройках сайта и в разрешениях браузера на телефоне.',
+    micMissing:'Телефон не нашёл микрофон. Проверь подключение гарнитуры.',
+    micBusy:'Не удалось получить звук. Заверши звонок или запись и попробуй снова.',
+    micUnsupported:'Открой эту страницу в браузере с поддержкой микрофона по HTTPS.',
+    micRetry:'Нажми ещё раз, чтобы повторить.',
     micListening:'Слушаю...', micIdle:'—',
     playBtn:'Проиграть ноту', playBtnScale:'Проиграть гамму', playBtnPhrase:'Проиграть мелодию',
     hintBtn:'Подсказка', skipBtn:'Новое упражнение',
@@ -373,7 +380,12 @@ const L = {
     tabs:['🎵 Note','🎼 Scale','🎶 Melody'],
     reg:['Low','Mid','High'],
     ok:'Correct', err:'Errors', tot:'Total',
-    micOn:'Microphone on', micOff:'Enable microphone', micError:'Microphone access denied',
+    micOn:'Microphone on', micOff:'Enable microphone', micError:'Microphone could not start',
+    micDenied:'Allow the microphone in site settings and in the browser app permissions on your phone.',
+    micMissing:'No microphone found. Check your headset connection.',
+    micBusy:'Could not capture audio. End any call or recording and try again.',
+    micUnsupported:'Open this page over HTTPS in a browser with microphone support.',
+    micRetry:'Tap again to retry.',
     micListening:'Listening...', micIdle:'—',
     playBtn:'Play note', playBtnScale:'Play scale', playBtnPhrase:'Play melody',
     hintBtn:'Hint', skipBtn:'New exercise',
@@ -577,6 +589,7 @@ function playTarget(){
 
 // ── MICROPHONE PITCH DETECTION (YIN, ported from Нотная грамота) ─
 let micStream=null, micSource=null, micAnalyser=null, micEnabled=false, micAnimId=null;
+let micAttempt=0, micPending=false, micHint='';
 let holdCounter=0, wrongHoldCounter=0, cooldown=false;
 const HOLD_FRAMES = 14, WRONG_HOLD_FRAMES = 20;
 
@@ -706,25 +719,60 @@ function hideFeedback(){
 }
 
 async function startMic(){
+  if(micPending || micEnabled) return;
+  const attempt=++micAttempt;
+  micPending=true;
+  micHint='';
+  renderMicState();
+  let hint='micRetry';
   try{
-    micStream = await navigator.mediaDevices.getUserMedia({audio:true,video:false});
-    if(!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)();
-    if(audioCtx.state==='suspended') audioCtx.resume();
+    if(window.isSecureContext===false || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+      hint='micUnsupported';
+      throw new Error('Microphone API unavailable');
+    }
+    // Запускаем Web Audio прямо по нажатию, до диалога разрешений.
+    if(!audioCtx || audioCtx.state==='closed') audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==='suspended') await audioCtx.resume();
+    if(attempt!==micAttempt) return;
+    let stream;
+    try{
+      stream=await navigator.mediaDevices.getUserMedia({audio:true,video:false});
+    }catch(error){
+      const hints={NotAllowedError:'micDenied', PermissionDeniedError:'micDenied', SecurityError:'micDenied',
+        NotFoundError:'micMissing', DevicesNotFoundError:'micMissing', NotReadableError:'micBusy', TrackStartError:'micBusy'};
+      hint=hints[error.name] || 'micRetry';
+      throw error;
+    }
+    if(attempt!==micAttempt){ stream.getTracks().forEach(track=>track.stop()); return; }
+    micStream=stream;
     micSource = audioCtx.createMediaStreamSource(micStream);
     micAnalyser = audioCtx.createAnalyser();
     micAnalyser.fftSize = 2048;
     micSource.connect(micAnalyser);
     micEnabled = true;
     micAnimId = requestAnimationFrame(micTick);
-    document.getElementById('micToggleBtn').className='mic-toggle active';
-    document.getElementById('micToggleText').textContent=t('micOn');
   }catch(e){
-    micEnabled=false;
-    document.getElementById('micToggleBtn').className='mic-toggle error';
-    document.getElementById('micToggleText').textContent=t('micError');
+    if(attempt!==micAttempt) return;
+    stopMic();
+    micHint=hint;
+    renderMicState();
+  }finally{
+    if(attempt===micAttempt){ micPending=false; renderMicState(); }
   }
 }
+function renderMicState(){
+  const button=document.getElementById('micToggleBtn');
+  button.disabled=micPending;
+  button.className=micEnabled?'mic-toggle active':micHint?'mic-toggle error':'mic-toggle';
+  document.getElementById('micToggleText').textContent=t(micHint?'micError':micEnabled?'micOn':'micOff');
+  const hint=document.getElementById('micHint');
+  hint.textContent=micHint?t(micHint):'';
+  hint.hidden=!micHint;
+}
 function stopMic(){
+  ++micAttempt;
+  micPending=false;
+  micHint='';
   micEnabled=false;
   if(micAnimId){ cancelAnimationFrame(micAnimId); micAnimId=null; }
   if(micSource){ micSource.disconnect(); micSource=null; }
@@ -733,13 +781,13 @@ function stopMic(){
   // приостанавливаем контекст, чтобы он не работал вхолостую в фоне;
   // playTone()/ensureCtx() сами разбудят его через resume() при следующем звуке
   if(audioCtx && audioCtx.state==='running'){ try{ audioCtx.suspend(); }catch(_){} }
-  document.getElementById('micToggleBtn').className='mic-toggle';
-  document.getElementById('micToggleText').textContent=t('micOff');
+  renderMicState();
   document.getElementById('micBar').style.width='0%';
   const det=document.getElementById('micDetected');
   det.textContent=t('micIdle'); det.className='mic-detected';
   document.getElementById('centsNeedle').style.left='50%';
 }
+window.addEventListener('pagehide',()=>{ if(micPending || micEnabled) stopMic(); });
 function toggleMic(){ if(micEnabled) stopMic(); else startMic(); }
 
 // ── UI ACTIONS ────────────────────────────────────────────────
@@ -793,7 +841,7 @@ function applyUI(){
   document.getElementById('lblOk').textContent = t('ok');
   document.getElementById('lblErr').textContent = t('err');
   document.getElementById('lblTot').textContent = t('tot');
-  document.getElementById('micToggleText').textContent = micEnabled ? t('micOn') : t('micOff');
+  renderMicState();
   document.getElementById('centsLo').textContent = t('lo');
   document.getElementById('centsHi').textContent = t('hi');
   document.getElementById('hintBtnText').textContent = t('hintBtn');
