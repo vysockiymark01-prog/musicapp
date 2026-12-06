@@ -2513,6 +2513,7 @@ html,body{overscroll-behavior-y:contain;}
         }
         let audioCtx = null;
         let micEnabled = false;
+        let micRequestId = 0;
         let micStream = null;
         let micAnalyser = null;
         let micSource = null;
@@ -3105,7 +3106,10 @@ html,body{overscroll-behavior-y:contain;}
                     testAnswerLocked = true;
                     showFeedback(TRANSLATIONS[lang].correct, true);
                     hwRecordNote(true);
-                    setTimeout(() => generateNewTestNote(), 800);
+                    const answeredNote = testNote;
+                    setTimeout(() => {
+                        if (isTestMode && testNote === answeredNote) generateNewTestNote();
+                    }, 800);
                 } else {
                     showFeedback(TRANSLATIONS[lang].wrong, false);
                     hwRecordNote(false);
@@ -3336,9 +3340,18 @@ html,body{overscroll-behavior-y:contain;}
             }
             testNote = candidates[Math.floor(Math.random() * candidates.length)];
             showHint = false;
-            if (openStrActive() && isTestMode && activeTab === 'theory') setTimeout(() => { if (testNote) playFrequency(testNote.note, testNote.octave); }, 350);
+            if (openStrActive() && isTestMode && activeTab === 'theory') {
+                const promptedNote = testNote;
+                setTimeout(() => {
+                    if (isTestMode && activeTab === 'theory' && testNote === promptedNote) {
+                        playFrequency(promptedNote.note, promptedNote.octave);
+                    }
+                }, 350);
+            }
             testAnswerLocked = false;
             testNoteMissed = false;
+            micMatchCooldown = false;
+            micFreqHistory = [];
             updateUI();
         }
 
@@ -3911,10 +3924,10 @@ html,body{overscroll-behavior-y:contain;}
                 micMatchCooldown = true;
                 showFeedback(TRANSLATIONS[lang].correct, true);
                 hwRecordNote(true);
+                const answeredNote = testNote;
                 setTimeout(() => {
+                    if (!isTestMode || testNote !== answeredNote) return;
                     generateNewTestNote();
-                    micMatchCooldown = false;
-                    micFreqHistory = [];
                 }, 1000);
             } else if (activeTab === 'reading' && readingRunning) {
                 micMatchCooldown = true;
@@ -3998,8 +4011,15 @@ html,body{overscroll-behavior-y:contain;}
 
         async function startMic() {
             const ids = micIds();
+            const requestId = ++micRequestId;
+            const startedInTheory = activeTab === 'theory';
             try {
-                micStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+                if (requestId !== micRequestId || (startedInTheory && !isTestMode)) {
+                    stream.getTracks().forEach(track => track.stop());
+                    return;
+                }
+                micStream = stream;
                 if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
                 if (audioCtx.state === 'suspended') audioCtx.resume();
                 micSource = audioCtx.createMediaStreamSource(micStream);
@@ -4014,6 +4034,7 @@ html,body{overscroll-behavior-y:contain;}
                 const txtEl = document.getElementById(ids.toggleText);
                 if (txtEl) txtEl.textContent = TRANSLATIONS[lang].micOn;
             } catch (e) {
+                if (requestId !== micRequestId || (startedInTheory && !isTestMode)) return;
                 micEnabled = false;
                 if (micStream) { micStream.getTracks().forEach(track => track.stop()); micStream = null; }
                 if (micSource) { try { micSource.disconnect(); } catch (_) {} micSource = null; }
@@ -4036,6 +4057,7 @@ html,body{overscroll-behavior-y:contain;}
         }
 
         function stopMic() {
+            ++micRequestId;
             const ids = micIds();
             micEnabled = false;
             micMatchCooldown = false;
@@ -4228,7 +4250,7 @@ html,body{overscroll-behavior-y:contain;}
             if (isTestMode && noteSetPanelOpen) renderNoteSetGrid();
             const micPanel = document.getElementById('micPanel');
             if (micPanel) micPanel.classList.toggle('hidden', !isTestMode);
-            if (!isTestMode && micEnabled) stopMic();
+            if (activeTab !== 'reading' && !isTestMode && micEnabled) stopMic();
 
             renderFbStyleRow();
             if (instrMode === 'piano') {
@@ -6056,6 +6078,16 @@ function dtApplyTask(p){
     parent: document.getElementById('theoryContent'), ref: document.getElementById('testLevelRow'),
     isActive: () => activeTab === 'theory' && isTestMode,
     start: () => { if(!isTestMode) document.getElementById('testModeBtn').click(); else generateNewTestNote(); },
+    onEnd: () => {
+      isTestMode = false;
+      testNote = null;
+      showHint = false;
+      if (activeTab === 'theory') {
+        stopMic();
+        document.getElementById('feedbackModal').classList.add('hidden');
+      }
+      updateUI();
+    },
     next: () => {}, auto: () => false });
   let bzRh = '';
   BLITZ.mount({ mod: 'notation', id: () => dtOn ? 'notation-durations-' + dtVar + '-' + dtLevel : 'notation-rhythm-' + rhythmSig, minSec: 60,

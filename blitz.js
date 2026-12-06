@@ -9,6 +9,7 @@
        parent: el, ref: refNode,            // куда вставить кнопку (перед refNode внутри parent)
        isActive: function () { return true; }, // ответы засчитываются, только пока это true (вкладка)
        start: function () { ... },          // подготовить викторину (включить режим теста, новый вопрос)
+       onEnd: function () { ... },         // необязательно: завершить ввод при остановке сессии
        next: function () { ... },           // следующий вопрос (вызывается модулем после ответа)
        auto: function () { return true; },  // необязательно: false — раздел сам ведёт вопросы (например, «Сопоставь»)
        minSec: 30                           // самое короткое время в списке (по умолчанию 30)
@@ -176,10 +177,13 @@
 
   function stop(silent) {
     if (!S) return;
-    S.running = false;
-    if (S.raf) clearTimeout(S.raf);
-    if (S.bar && S.bar.parentNode) S.bar.parentNode.removeChild(S.bar);
+    var s = S;
+    var wasRunning = s.running;
+    s.running = false;
+    if (s.raf) clearTimeout(s.raf);
+    if (s.bar && s.bar.parentNode) s.bar.parentNode.removeChild(s.bar);
     if (silent) S = null;
+    if (wasRunning && s.h.onEnd) s.h.onEnd();
   }
 
   // completed=false — остановили кнопкой «Стоп» до конца времени: рекорд не пишем.
