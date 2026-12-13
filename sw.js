@@ -1,4 +1,4 @@
-const CACHE = 'muzgramota-v59';
+const CACHE = 'muzgramota-v60';
 
 // Критические файлы с ASCII-путями — кэшируются через addAll (всё-или-ничего),
 // поэтому здесь только то, без чего приложение не откроется вообще.
@@ -56,7 +56,7 @@ self.addEventListener('install', e => {
 self.addEventListener('activate', e => {
   e.waitUntil(
     caches.keys().then(keys =>
-      Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))
+      Promise.all(keys.filter(k => /^muzgramota-v[0-9]+$/.test(k) && k !== CACHE).map(k => caches.delete(k)))
     )
   );
   self.clients.claim();

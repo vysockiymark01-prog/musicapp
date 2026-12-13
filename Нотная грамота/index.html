@@ -3939,8 +3939,17 @@ html,body{overscroll-behavior-y:contain;}
             }
         }
 
+        // Работает и с прежним blitz.js из кэша, где ещё нет onEnd.
+        function blitzResultsOpen() {
+            return !!document.querySelector('.bz-ov .bz-big');
+        }
+
         function micTick() {
             if (!micAnalyser || !micEnabled) return;
+            if (blitzResultsOpen()) {
+                stopMic();
+                return;
+            }
             const buf = new Float32Array(micAnalyser.fftSize);
             micAnalyser.getFloatTimeDomainData(buf);
             const ids = micIds();
@@ -4010,12 +4019,13 @@ html,body{overscroll-behavior-y:contain;}
         }
 
         async function startMic() {
+            if (blitzResultsOpen()) return;
             const ids = micIds();
             const requestId = ++micRequestId;
             const startedInTheory = activeTab === 'theory';
             try {
                 const stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
-                if (requestId !== micRequestId || (startedInTheory && !isTestMode)) {
+                if (requestId !== micRequestId || (startedInTheory && !isTestMode) || blitzResultsOpen()) {
                     stream.getTracks().forEach(track => track.stop());
                     return;
                 }
@@ -6082,10 +6092,8 @@ function dtApplyTask(p){
       isTestMode = false;
       testNote = null;
       showHint = false;
-      if (activeTab === 'theory') {
-        stopMic();
-        document.getElementById('feedbackModal').classList.add('hidden');
-      }
+      stopMic();
+      document.getElementById('feedbackModal').classList.add('hidden');
       updateUI();
     },
     next: () => {}, auto: () => false });
@@ -6094,6 +6102,7 @@ function dtApplyTask(p){
     parent: document.getElementById('rhythmContent'), ref: document.getElementById('rhModeRow'),
     isActive: () => activeTab === 'rhythm' && (dtOn ? 'dt' : 'rh') === bzRh,
     start: () => { bzRh = dtOn ? 'dt' : 'rh'; if(dtOn) dtNew(); else { generateNewRhythm(); playSequence(targetRhythm); } },
+    onEnd: () => { if (micEnabled) stopMic(); else ++micRequestId; },
     next: () => { if(bzRh === 'dt') dtNew(); else { generateNewRhythm(); playSequence(targetRhythm); } } });
 })();
 </script>
