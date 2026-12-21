@@ -72,7 +72,7 @@ html,body{overscroll-behavior-y:contain;}
   .filter-toggle{width:100%;padding:8px;margin-bottom:8px;border-radius:var(--radius);border:1px dashed var(--border);background:var(--card);color:var(--muted);cursor:pointer;font-size:10px;font-weight:800;text-transform:uppercase;text-align:center;}
   .filter-toggle:hover{border-color:var(--accent);color:var(--accent);}
   .fbtn:hover{border-color:var(--accent);color:var(--text);}
-  .fbtn.active{color:#fff;border-color:transparent;}
+  .fbtn.active{background:var(--accent);color:#fff;border-color:transparent;}
   .fbtn[data-topic="all"].active,.fbtn[data-cls="all"].active{background:var(--accent);}
   .fbtn[data-topic="темп"].active{background:#7c3aed;}
   .fbtn[data-topic="динамика"].active{background:#dc2626;}
@@ -86,16 +86,16 @@ html,body{overscroll-behavior-y:contain;}
 
   /* PROGRESS */
   .progress-section{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:12px 16px;margin-bottom:12px;box-shadow:var(--shadow-sm);}
-  .progress-title{font-size:9px;font-weight:900;text-transform:uppercase;color:var(--muted);letter-spacing:.5px;margin-bottom:8px;}
+  .progress-title{cursor:pointer;font-size:11px;font-weight:900;text-transform:uppercase;color:var(--muted);letter-spacing:.5px;margin-bottom:8px;}
   .progress-row{display:flex;gap:10px;flex-wrap:wrap;}
-  .prog-item{flex:1;min-width:70px;}
+  .prog-item{flex:1 0 124px;}
   .prog-label{font-size:9px;font-weight:900;text-transform:uppercase;color:var(--text2);display:flex;justify-content:space-between;margin-bottom:4px;}
   .prog-bar{height:4px;background:var(--border);border-radius:2px;overflow:hidden;}
-  .prog-fill{height:100%;border-radius:2px;transition:width .4s;}
+  .prog-fill{background:var(--accent);height:100%;border-radius:2px;transition:width .4s;}
   .pf-темп{background:#7c3aed;} .pf-динамика{background:#dc2626;} .pf-характер{background:#d97706;} .pf-форма{background:#059669;} .pf-нотация{background:#0284c7;}
 
   /* BADGE */
-  .badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:9px;font-weight:900;text-transform:uppercase;letter-spacing:.5px;color:#fff;}
+  .badge{background:var(--accent);display:inline-block;padding:3px 10px;border-radius:20px;font-size:9px;font-weight:900;text-transform:uppercase;letter-spacing:.5px;color:#fff;}
   .b-темп{background:#7c3aed;} .b-динамика{background:#dc2626;} .b-характер{background:#d97706;} .b-форма{background:#059669;} .b-нотация{background:#0284c7;}
   .b-cls{background:#475569;}
 
@@ -111,16 +111,17 @@ html,body{overscroll-behavior-y:contain;}
   .cards-wrap{display:flex;flex-direction:column;align-items:center;gap:14px;}
   .card-counter{font-size:11px;font-weight:700;text-transform:uppercase;color:var(--muted);letter-spacing:.5px;}
   .card-scene{width:100%;max-width:540px;perspective:1000px;cursor:pointer;user-select:none;}
-  .card-inner{position:relative;width:100%;min-height:220px;transform-style:preserve-3d;transition:transform .45s cubic-bezier(.4,0,.2,1);}
+  .card-inner{display:grid;grid-template-columns:minmax(0,1fr);position:relative;width:100%;min-height:220px;transform-style:preserve-3d;transition:transform .45s cubic-bezier(.4,0,.2,1);}
   .card-scene.flipped .card-inner{transform:rotateY(180deg);}
-  .card-face{position:absolute;width:100%;min-height:220px;backface-visibility:hidden;border-radius:var(--radius-lg);padding:28px 24px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:10px;}
+  .card-face{grid-area:1/1;position:relative;overflow-wrap:anywhere;width:100%;min-height:220px;backface-visibility:hidden;border-radius:var(--radius-lg);padding:40px 18px 22px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:10px;}
   .card-fav{position:absolute;top:12px;right:14px;background:none;border:none;cursor:pointer;font-size:22px;line-height:1;color:var(--muted);padding:2px;transition:transform .12s,color .12s;}
   .card-fav:hover{transform:scale(1.15);}
   .card-fav.active{color:#f59e0b;}
   .hbtn.fav-toggle.active{background:#f59e0b;color:#fff;}
   .card-front{background:var(--card);border:1px solid var(--border);box-shadow:var(--shadow-md);}
   .card-back{background:var(--card);border:2px solid var(--accent);box-shadow:var(--shadow-md);transform:rotateY(180deg);}
-  .card-term{font-size:34px;font-weight:900;color:var(--text);}
+  .card-term{max-width:100%;font-size:clamp(20px,5vw,32px);font-weight:900;color:var(--text);}
+  .card-reading{font-size:16px;color:var(--text2);}
   .card-hint{font-size:10px;font-weight:700;text-transform:uppercase;color:var(--muted);letter-spacing:1px;}
   .card-def{font-size:16px;color:var(--text);line-height:1.5;}
   .card-example{font-size:13px;color:var(--text2);font-style:italic;}
@@ -306,7 +307,7 @@ html,body{overscroll-behavior-y:contain;}
   </div>
 
   <div class="search-box">
-    <input type="text" id="termSearch" oninput="setSearch(this.value)" placeholder="Поиск термина…">
+    <input type="text" id="termSearch" oninput="setSearch(this.value)" placeholder="Термин, произношение или сокращение…">
     <button class="search-clear" id="searchClearBtn" onclick="clearSearch()">✕</button>
   </div>
 
@@ -314,11 +315,6 @@ html,body{overscroll-behavior-y:contain;}
     <div class="filter-row">
       <span class="filter-label" id="fl1"></span>
       <button class="fbtn active" data-topic="all" onclick="setTopic('all')" id="ft_all"></button>
-      <button class="fbtn" data-topic="темп" onclick="setTopic('темп')" id="ft_t"></button>
-      <button class="fbtn" data-topic="динамика" onclick="setTopic('динамика')" id="ft_d"></button>
-      <button class="fbtn" data-topic="характер" onclick="setTopic('характер')" id="ft_h"></button>
-      <button class="fbtn" data-topic="форма" onclick="setTopic('форма')" id="ft_f"></button>
-      <button class="fbtn" data-topic="нотация" onclick="setTopic('нотация')" id="ft_n"></button>
     </div>
   </div>
 
@@ -333,10 +329,10 @@ html,body{overscroll-behavior-y:contain;}
     </div>
   </div>
 
-  <div class="progress-section" id="progressSection">
-    <div class="progress-title" id="progTitle"></div>
+  <details class="progress-section" id="progressSection">
+    <summary class="progress-title" id="progTitle"></summary>
     <div class="progress-row" id="progressRow"></div>
-  </div>
+  </details>
 
   <button class="filter-toggle" id="filterToggle" onclick="toggleFilters()" style="display:none"></button>
 
@@ -356,11 +352,6 @@ html,body{overscroll-behavior-y:contain;}
       <label id="amTopicLabel">Тема</label>
       <select id="amTopic">
         <option value="all">Все</option>
-        <option value="темп">Темп</option>
-        <option value="динамика">Динамика</option>
-        <option value="характер">Характер</option>
-        <option value="форма">Форма</option>
-        <option value="нотация">Нотация</option>
       </select>
     </div>
     <div class="modal-row">
@@ -403,7 +394,7 @@ const UI = {
     appTitle:"Музыкальный словарик", themeLight:"Светлая", themeDark:"Тёмная",
     topicLabel:"Тема", clsLabel:"Класс",
     topicAll:"Все", clsAll:"Все",
-    topics:{темп:"Темп",динамика:"Динамика",характер:"Характер",форма:"Форма",нотация:"Нотация"},
+    topics:{темп:"Темп",динамика:"Динамика",характер:"Характер",форма:"Форма",нотация:"Нотация","штрихи": "Штрихи", "приёмы": "Приёмы", "указания": "Указания", "ритм": "Ритм", "интервалы": "Интервалы", "лады": "Лады", "гармония": "Гармония", "жанры": "Жанры", "украшения": "Украшения", "основы": "Основы"},
     classes:{"1-2":"1–2 кл.","3-4":"3–4 кл.","5-6":"5–6 кл.","7-8":"7–8 кл."},
     tabs:["🃏 Карточки","✏️ Тест","🔗 Сопоставить","📅 Повторение"],
     progTitle:"Прогресс",
@@ -416,7 +407,7 @@ const UI = {
     emptyReview:"🎉 На сегодня всё повторено!", emptyReviewMsg:"Новые термины появятся здесь по мере изучения, а те, что даются сложнее — чаще.",
     reviewInfo:(n)=>`Сегодня к повторению: ${n}`,
     boxLabel:(b)=>`Уровень ${b}/5`,
-    emptyQuiz:"Нужно хотя бы 4 термина",
+    emptyQuiz:"Нет терминов по выбранным фильтрам",
     emptyMatch:"Нужно хотя бы 2 термина",
     quizResult:"Верных:",
     matchInfo:"Соедините термин с определением",
@@ -431,7 +422,7 @@ const UI = {
     resultModalTitle:"📤 Показать результат учителю",rmCopyBtn:"Копировать",rmCloseBtn:"Закрыть",
     assignBannerPrefix:"📋 Задание от учителя: ",
     showFilters:"⚙ Тема / класс / прогресс",hideFilters:"✕ Скрыть фильтры",
-    searchPlaceholder:"Поиск термина…",
+    searchPlaceholder:"Термин, произношение или сокращение…",
     rvTitle:"Результат ученика",rvBackText:"Назад к тренажёру",rvExportImgText:"Скачать картинкой",rvPrintText:"Печать / PDF",
     resultDesc:(topic,cls,c,t)=>`Тест: ${topic}, ${cls}. Результат: ${c} из ${t} верно.`,
     qrTooLong:'⚠️ Ссылка слишком длинная для QR-кода (это ограничение проявляется только при локальном тестировании файла — на опубликованном сайте адрес короче, и QR создастся нормально). Пока просто скопируйте ссылку и отправьте её вручную.'
@@ -440,7 +431,7 @@ const UI = {
     appTitle:"Music Dictionary", themeLight:"Light", themeDark:"Dark",
     topicLabel:"Topic", clsLabel:"Grade",
     topicAll:"All", clsAll:"All",
-    topics:{темп:"Tempo",динамика:"Dynamics",характер:"Character",форма:"Form",нотация:"Notation"},
+    topics:{темп:"Tempo",динамика:"Dynamics",характер:"Character",форма:"Form",нотация:"Notation","штрихи": "Articulation", "приёмы": "Technique", "указания": "Directions", "ритм": "Rhythm", "интервалы": "Intervals", "лады": "Modes & keys", "гармония": "Harmony", "жанры": "Genres", "украшения": "Ornaments", "основы": "Basics"},
     classes:{"1-2":"Gr. 1–2","3-4":"Gr. 3–4","5-6":"Gr. 5–6","7-8":"Gr. 7–8"},
     tabs:["🃏 Flashcards","✏️ Quiz","🔗 Match","📅 Review"],
     progTitle:"Progress",
@@ -453,7 +444,7 @@ const UI = {
     emptyReview:"🎉 All caught up for today!", emptyReviewMsg:"New terms appear here as you study them, and tricky ones come back more often.",
     reviewInfo:(n)=>`Due today: ${n}`,
     boxLabel:(b)=>`Level ${b}/5`,
-    emptyQuiz:"Need at least 4 terms",
+    emptyQuiz:"No terms match these filters",
     emptyMatch:"Need at least 2 terms",
     quizResult:"Correct:",
     matchInfo:"Connect term with definition",
@@ -468,7 +459,7 @@ const UI = {
     resultModalTitle:"📤 Show result to teacher",rmCopyBtn:"Copy",rmCloseBtn:"Close",
     assignBannerPrefix:"📋 Assignment from teacher: ",
     showFilters:"⚙ Topic / grade / progress",hideFilters:"✕ Hide filters",
-    searchPlaceholder:"Search term…",
+    searchPlaceholder:"Term or abbreviation…",
     rvTitle:"Student's result",rvBackText:"Back to trainer",rvExportImgText:"Save as image",rvPrintText:"Print / PDF",
     resultDesc:(topic,cls,c,t)=>`Quiz: ${topic}, ${cls}. Result: ${c} of ${t} correct.`,
     qrTooLong:"⚠️ This link is too long for a QR code (only happens when testing the local file — once published, the address is shorter and the QR will generate fine). For now, just copy the link and send it manually."
@@ -479,123 +470,123 @@ const UI = {
 // cls: "1-2" | "3-4" | "5-6" | "7-8"
 const TERMS = [
   // ── ТЕМП / TEMPO ──
-  {term:"Andante",
+  {term:"Andante", reading:"анда́нте",
    defRu:"Умеренно медленно, шагом (букв. «идущий»)", exRu:"Andante подходит для лирических мелодий.",
    defEn:"Moderately slow, walking pace (lit. «going»)", exEn:"Andante suits lyrical melodies.",
    topic:"темп", cls:"1-2"},
-  {term:"Moderato",
+  {term:"Moderato", reading:"модера́то",
    defRu:"Умеренно, в среднем темпе", exRu:"Moderato — нейтральный «средний» темп.",
    defEn:"At a moderate, medium pace", exEn:"Moderato is the neutral, middle tempo.",
    topic:"темп", cls:"1-2"},
-  {term:"Allegro",
+  {term:"Allegro", reading:"алле́гро",
    defRu:"Быстро, живо и весело", exRu:"Финалы сонат Моцарта написаны в Allegro.",
    defEn:"Fast, lively and cheerful", exEn:"Mozart's sonata finales are written in Allegro.",
    topic:"темп", cls:"1-2"},
-  {term:"Grave",
+  {term:"Grave", reading:"гра́ве",
    defRu:"Очень медленно, торжественно и тяжело", exRu:"Открытие траурного марша — Grave.",
    defEn:"Very slow, solemn and heavy", exEn:"The opening of a funeral march is often marked Grave.",
    topic:"темп", cls:"3-4"},
-  {term:"Largo",
+  {term:"Largo", reading:"ла́рго",
    defRu:"Очень медленно и широко", exRu:"Известный Largo Генделя — пример величественного темпа.",
    defEn:"Very slow and broad", exEn:"Handel's famous Largo is an example of a majestic tempo.",
    topic:"темп", cls:"3-4"},
-  {term:"Adagio",
+  {term:"Adagio", reading:"ада́джо",
    defRu:"Медленно и плавно, спокойно", exRu:"Вторые части сонат Бетховена часто написаны в Adagio.",
    defEn:"Slow and smooth, calmly", exEn:"Beethoven's sonata slow movements are often marked Adagio.",
    topic:"темп", cls:"3-4"},
-  {term:"Presto",
+  {term:"Presto", reading:"пре́сто",
    defRu:"Очень быстро", exRu:"Этюды Шопена часто исполняются в Presto.",
    defEn:"Very fast", exEn:"Chopin's études are often performed at Presto.",
    topic:"темп", cls:"3-4"},
-  {term:"Ritardando",
+  {term:"Ritardando", reading:"ритарда́ндо", alias:"rit. ritard.",
    defRu:"Постепенно замедляясь", exRu:"Пьеса заканчивается ritardando — кода «тает».",
    defEn:"Gradually slowing down", exEn:"The piece ends with ritardando — the coda «melts» away.",
    topic:"темп", cls:"5-6"},
-  {term:"Accelerando",
+  {term:"Accelerando", reading:"аччелера́ндо", alias:"accel.",
    defRu:"Постепенно ускоряясь", exRu:"Кульминация нарастает с помощью accelerando.",
    defEn:"Gradually speeding up", exEn:"The climax builds through accelerando.",
    topic:"темп", cls:"5-6"},
-  {term:"A tempo",
+  {term:"A tempo", reading:"а те́мпо",
    defRu:"Вернуться к темпу, который был до недавнего отклонения (например, после ritardando)", exRu:"После нескольких тактов rit. стоит a tempo — темп возвращается к тому, что был перед замедлением.",
    defEn:"Return to the tempo that was in effect before a recent deviation (e.g. after a ritardando)", exEn:"After a few bars of rit., a tempo brings back the speed that was there before the slowdown.",
    topic:"темп", cls:"5-6"},
-  {term:"Tempo I (Tempo primo)",
+  {term:"Tempo I (Tempo primo)", reading:"те́мпо при́мо",
    defRu:"Вернуться к первоначальному темпу произведения", exRu:"В конце пьесы стоит Tempo I — темп возвращается к самому первому, исходному.",
    defEn:"Return to the very first, original tempo of the piece", exEn:"At the end of the piece, Tempo I brings back the very first tempo heard.",
    topic:"темп", cls:"5-6"},
 
   // ── ДИНАМИКА / DYNAMICS ──
-  {term:"p (piano)",
+  {term:"p (piano)", reading:"пья́но",
    defRu:"Тихо", exRu:"Лирические темы часто звучат p.",
    defEn:"Soft / quiet", exEn:"Lyrical themes are often marked p.",
    topic:"динамика", cls:"1-2"},
-  {term:"mp (mezzo piano)",
+  {term:"mp (mezzo piano)", reading:"ме́дзо пья́но",
    defRu:"Умеренно тихо, чуть тише среднего", exRu:"mp — мягкий нейтральный уровень.",
    defEn:"Moderately soft, slightly below medium", exEn:"mp is a gentle, neutral level.",
    topic:"динамика", cls:"1-2"},
-  {term:"mf (mezzo forte)",
+  {term:"mf (mezzo forte)", reading:"ме́дзо фо́рте",
    defRu:"Умеренно громко, чуть громче среднего", exRu:"Главная тема звучит mf — уверенно, не крикливо.",
    defEn:"Moderately loud, slightly above medium", exEn:"The main theme sounds mf — confident, not shouty.",
    topic:"динамика", cls:"1-2"},
-  {term:"f (forte)",
+  {term:"f (forte)", reading:"фо́рте",
    defRu:"Громко", exRu:"Героические темы Бетховена написаны f.",
    defEn:"Loud", exEn:"Beethoven's heroic themes are written f.",
    topic:"динамика", cls:"1-2"},
-  {term:"pp (pianissimo)",
+  {term:"pp (pianissimo)", reading:"пиани́ссимо",
    defRu:"Очень тихо", exRu:"Начало «Лунной сонаты» Бетховена — pp.",
    defEn:"Very soft", exEn:"The opening of Beethoven's «Moonlight Sonata» is pp.",
    topic:"динамика", cls:"3-4"},
-  {term:"ff (fortissimo)",
+  {term:"ff (fortissimo)", reading:"форти́ссимо",
    defRu:"Очень громко", exRu:"Финальный аккорд оркестра — ff.",
    defEn:"Very loud", exEn:"The orchestra's final chord is ff.",
    topic:"динамика", cls:"3-4"},
-  {term:"Crescendo",
+  {term:"Crescendo", reading:"креше́ндо", alias:"cresc.",
    defRu:"Постепенное нарастание громкости", exRu:"Crescendo создаёт нарастающее напряжение.",
    defEn:"Gradually getting louder", exEn:"Crescendo creates building tension.",
    topic:"динамика", cls:"3-4"},
-  {term:"Diminuendo (decrescendo)",
+  {term:"Diminuendo (decrescendo)", reading:"диминуэ́ндо, декреше́ндо", alias:"dim. decresc.",
    defRu:"Постепенное убывание громкости", exRu:"Тема растворяется в diminuendo.",
    defEn:"Gradually getting softer", exEn:"The theme dissolves in a diminuendo.",
    topic:"динамика", cls:"3-4"},
-  {term:"Sforzando (sfz)",
+  {term:"Sforzando (sfz)", reading:"сфорца́ндо", alias:"sf",
    defRu:"Резкий акцент, внезапный удар", exRu:"sfz на слабой доле создаёт неожиданный эффект.",
    defEn:"A sudden, sharp accent", exEn:"sfz on a weak beat creates a surprising effect.",
    topic:"динамика", cls:"5-6"},
 
   // ── ХАРАКТЕР / CHARACTER ──
-  {term:"Cantabile",
+  {term:"Cantabile", reading:"канта́биле", alias:"cant.",
    defRu:"Певуче, напевно", exRu:"«Играй cantabile» — играй как будто поёшь.",
    defEn:"In a singing style", exEn:"«Play cantabile» means play as if you are singing.",
    topic:"характер", cls:"3-4"},
-  {term:"Dolce",
+  {term:"Dolce", reading:"до́льче",
    defRu:"Нежно, сладко", exRu:"Dolce передаёт нежный трогательный характер.",
    defEn:"Sweetly, gently", exEn:"Dolce conveys a tender, touching character.",
    topic:"характер", cls:"3-4"},
-  {term:"Espressivo",
+  {term:"Espressivo", reading:"эспресси́во", alias:"espr.",
    defRu:"Выразительно, с чувством", exRu:"Espressivo требует личного исполнительского высказывания.",
    defEn:"Expressively, with feeling", exEn:"Espressivo demands a personal expressive statement.",
    topic:"характер", cls:"5-6"},
-  {term:"Giocoso",
+  {term:"Giocoso", reading:"джоко́зо",
    defRu:"Игриво, весело", exRu:"Танцевальные пьесы часто помечены giocoso.",
    defEn:"Playfully, jokingly", exEn:"Dance pieces are often marked giocoso.",
    topic:"характер", cls:"5-6"},
-  {term:"Maestoso",
+  {term:"Maestoso", reading:"маэсто́зо",
    defRu:"Величественно, торжественно", exRu:"Государственные гимны исполняются maestoso.",
    defEn:"Majestically, grandly", exEn:"National anthems are performed maestoso.",
    topic:"характер", cls:"5-6"},
-  {term:"Agitato",
+  {term:"Agitato", reading:"аджита́то",
    defRu:"Взволнованно, возбуждённо", exRu:"Бурные пассажи в этюдах Шопена — agitato.",
    defEn:"Agitated, restlessly", exEn:"Stormy passages in Chopin's études are agitato.",
    topic:"характер", cls:"5-6"},
-  {term:"Con brio",
+  {term:"Con brio", reading:"кон бри́о",
    defRu:"С огнём, с воодушевлением", exRu:"Allegro con brio — быстро и с воодушевлением.",
    defEn:"With fire, with spirit", exEn:"Allegro con brio — fast and with spirit.",
    topic:"характер", cls:"5-6"},
-  {term:"Tranquillo",
+  {term:"Tranquillo", reading:"транкви́лло",
    defRu:"Спокойно, умиротворённо", exRu:"Ноктюрны Шопена нередко звучат tranquillo.",
    defEn:"Calmly, peacefully", exEn:"Chopin's nocturnes often sound tranquillo.",
    topic:"характер", cls:"5-6"},
-  {term:"Sostenuto",
+  {term:"Sostenuto", reading:"состену́то",
    defRu:"Выдержанно, сдержанно, протяжно", exRu:"Sostenuto pedal удерживает отдельные ноты.",
    defEn:"Sustained, held back, drawn-out", exEn:"The sostenuto pedal holds selected notes.",
    topic:"характер", cls:"5-6"},
@@ -671,14 +662,316 @@ const TERMS = [
    defRu:"Маленькая нотка перед основной — короткое мелодическое украшение", exRu:"Форшлаги придают мелодии живость и изящество.",
    defEn:"A small grace note before the main note — a short melodic ornament", exEn:"Grace notes give the melody liveliness and elegance.",
    topic:"нотация", cls:"5-6"},
-  {term:"Da Capo (D.C.)",
+  {term:"Da Capo (D.C.)", reading:"да ка́по",
    defRu:"Вернуться к началу произведения", exRu:"D.C. al Fine — с начала до слова Fine.",
    defEn:"Return to the beginning of the piece", exEn:"D.C. al Fine — from the top to the word Fine.",
    topic:"нотация", cls:"5-6"},
-  {term:"Fine",
+  {term:"Fine", reading:"фи́не",
    defRu:"Конец произведения (при использовании D.C. или D.S.)", exRu:"D.C. al Fine — играй сначала до Fine.",
    defEn:"The end of the piece (used with D.C. or D.S.)", exEn:"D.C. al Fine — play from the start until Fine.",
    topic:"нотация", cls:"5-6"},
+  {"term": "Lento", "topic": "темп", "cls": "1-2", "defRu": "Медленно", "defEn": "Slowly", "exRu": "Спой напев без спешки", "exEn": "Sing the tune without rushing", "reading": "ле́нто"},
+  {"term": "Lentamente", "topic": "темп", "cls": "3-4", "defRu": "В медленном движении", "defEn": "At a slow pace", "exRu": "Начни вступление неторопливо", "exEn": "Take the introduction slowly", "reading": "лентаме́нте"},
+  {"term": "Larghetto", "topic": "темп", "cls": "3-4", "defRu": "Широко, чуть быстрее Largo", "defEn": "Broadly, a little faster than Largo", "exRu": "Дай мелодии свободно течь", "exEn": "Let the melody flow freely", "reading": "ларге́тто"},
+  {"term": "Andantino", "topic": "темп", "cls": "1-2", "defRu": "Обычно чуть подвижнее Andante", "defEn": "Usually a little faster than Andante", "exRu": "Сохрани лёгкий шаг", "exEn": "Keep a light walking pace", "reading": "анданти́но"},
+  {"term": "Allegretto", "topic": "темп", "cls": "1-2", "defRu": "Оживлённо, умеренно быстро", "defEn": "Lively, moderately fast", "exRu": "Сыграй танец легко", "exEn": "Play the dance lightly", "reading": "аллегре́тто"},
+  {"term": "Allegro moderato", "topic": "темп", "cls": "3-4", "defRu": "Умеренно быстро, с живым движением", "defEn": "Moderately fast and lively", "exRu": "Не торопи шестнадцатые", "exEn": "Do not rush the sixteenths", "reading": "алле́гро модера́то"},
+  {"term": "Allegro assai", "topic": "темп", "cls": "5-6", "defRu": "Очень быстро, оживлённо", "defEn": "Very fast and lively", "exRu": "Сохрани ясность быстрого финала", "exEn": "Keep the fast finale clear", "reading": "алле́гро асса́и"},
+  {"term": "Vivace", "topic": "темп", "cls": "1-2", "defRu": "Живо и быстро", "defEn": "Briskly and vividly", "exRu": "Передай энергию танца", "exEn": "Capture the energy of the dance", "reading": "вива́че"},
+  {"term": "Vivacissimo", "topic": "темп", "cls": "5-6", "defRu": "Предельно оживлённо", "defEn": "Extremely lively", "exRu": "Играй пассажи легко и стремительно", "exEn": "Keep runs swift and light", "reading": "вивачи́ссимо"},
+  {"term": "Prestissimo", "topic": "темп", "cls": "3-4", "defRu": "В высшей степени быстро", "defEn": "As fast as possible", "exRu": "Выбери предельно быстрый ровный темп", "exEn": "Choose a very fast steady pulse", "reading": "прести́ссимо"},
+  {"term": "Rallentando (rall.)", "topic": "темп", "cls": "3-4", "defRu": "Постепенно замедляя движение", "defEn": "Gradually slowing down", "exRu": "Расширь последние два такта", "exEn": "Broaden the final two bars", "reading": "раллента́ндо"},
+  {"term": "Ritenuto (riten.)", "topic": "темп", "cls": "3-4", "defRu": "Сдерживая темп, часто сразу", "defEn": "Holding the tempo back, often at once", "exRu": "Придержи движение с указанной ноты", "exEn": "Hold back from the marked note", "reading": "ритену́то"},
+  {"term": "Stringendo (string.)", "topic": "темп", "cls": "5-6", "defRu": "Ускоряя с нарастающим напряжением", "defEn": "Pressing forward with growing urgency", "exRu": "Устремись к кульминации", "exEn": "Drive toward the climax", "reading": "стриндже́ндо"},
+  {"term": "Allargando (allarg.)", "topic": "темп", "cls": "5-6", "defRu": "Расширяя движение, обычно усиливая звук", "defEn": "Broadening, often growing louder", "exRu": "Расширь заключительные аккорды", "exEn": "Broaden the closing chords", "reading": "алларга́ндо"},
+  {"term": "Rubato", "topic": "темп", "cls": "5-6", "defRu": "Свободно отклоняясь от ровного темпа ради выразительности", "defEn": "Flexible timing for expression", "exRu": "Задержись на вершине фразы", "exEn": "Linger at the peak of the phrase", "reading": "руба́то"},
+  {"term": "Meno mosso", "topic": "темп", "cls": "3-4", "defRu": "Менее подвижно", "defEn": "With less motion", "exRu": "Сбавь темп в средней части", "exEn": "Slow down for the middle section", "reading": "ме́но мо́ссо"},
+  {"term": "Più mosso", "topic": "темп", "cls": "3-4", "defRu": "Более подвижно", "defEn": "With more motion", "exRu": "Оживи темп в припеве", "exEn": "Quicken the chorus", "reading": "пью мо́ссо"},
+  {"term": "Doppio movimento", "topic": "темп", "cls": "7-8", "defRu": "Вдвое быстрее", "defEn": "Twice as fast", "exRu": "♩ = 60 → ♩ = 120", "exEn": "♩ = 60 → ♩ = 120", "reading": "до́ппьо мовиме́нто"},
+  {"term": "Tempo giusto", "topic": "темп", "cls": "5-6", "defRu": "В точном, ровном темпе", "defEn": "In strict time", "exRu": "Держи ровный пульс танца", "exEn": "Keep a steady dance pulse", "reading": "те́мпо джу́сто"},
+  {"term": "L’istesso tempo", "topic": "темп", "cls": "7-8", "defRu": "В том же темпе, в том числе при смене размера", "defEn": "At the same tempo across a change of meter", "exRu": "Сохрани пульс при переходе из 2/4 в 3/4", "exEn": "Keep the beat from 2/4 to 3/4", "reading": "листе́ссо те́мпо"},
+  {"term": "Pianississimo (ppp)", "topic": "динамика", "cls": "3-4", "defRu": "Чрезвычайно тихо", "defEn": "Extremely soft", "exRu": "Сыграй эхо тише pp", "exEn": "Make the echo softer than pp", "reading": "пианисси́ссимо"},
+  {"term": "Fortississimo (fff)", "topic": "динамика", "cls": "3-4", "defRu": "Чрезвычайно громко", "defEn": "Extremely loud", "exRu": "Усиль последнее ff ещё на ступень", "exEn": "Go one step beyond ff", "reading": "фортисси́ссимо"},
+  {"term": "Pianissimo possibile", "topic": "динамика", "cls": "5-6", "defRu": "Так тихо, насколько возможно", "defEn": "As soft as possible", "exRu": "Сохрани едва слышный тон", "exEn": "Sustain a barely audible tone", "reading": "пиани́ссимо посси́биле"},
+  {"term": "Fortissimo possibile", "topic": "динамика", "cls": "5-6", "defRu": "С предельно возможной силой звука", "defEn": "As loud as possible", "exRu": "Достигни полной звучности без зажима", "exEn": "Reach full volume without tension", "reading": "форти́ссимо посси́биле"},
+  {"term": "Fortepiano (fp)", "topic": "динамика", "cls": "3-4", "defRu": "Громко и сразу тихо", "defEn": "Loud, then immediately soft", "exRu": "Начни звук громко и тут же ослабь", "exEn": "Start loudly and immediately soften", "reading": "фо́рте-пья́но"},
+  {"term": "Sforzato piano (sfp)", "topic": "динамика", "cls": "5-6", "defRu": "Резко акцентировать и сразу перейти на piano", "defEn": "A sharp accent followed by soft playing", "exRu": "Выдели аккорд и продолжи тихо", "exEn": "Accent the chord and continue softly", "reading": "сфорца́то пья́но"},
+  {"term": "Rinforzando (rfz)", "topic": "динамика", "cls": "5-6", "defRu": "Усиливая отдельный звук или оборот", "defEn": "Reinforcing a note or figure", "exRu": "Подчеркни восходящий оборот", "exEn": "Emphasize the rising figure", "reading": "ринфорца́ндо"},
+  {"term": "Smorzando (smorz.)", "topic": "динамика", "cls": "5-6", "defRu": "Приглушая звук до затухания", "defEn": "Damping the sound away", "exRu": "Постепенно погаси созвучие", "exEn": "Let the chord fade", "reading": "сморца́ндо"},
+  {"term": "Morendo", "topic": "динамика", "cls": "5-6", "defRu": "Замирая, часто с замедлением", "defEn": "Dying away, often slowing", "exRu": "Заверши напев словно на выдохе", "exEn": "Let the tune expire like a breath", "reading": "море́ндо"},
+  {"term": "Perdendosi", "topic": "динамика", "cls": "7-8", "defRu": "Теряясь, исчезая вдали", "defEn": "Fading into the distance", "exRu": "Пусть эхо растворится", "exEn": "Let the echo vanish", "reading": "перде́ндоси"},
+  {"term": "Calando", "topic": "динамика", "cls": "5-6", "defRu": "Снижая громкость и темп", "defEn": "Growing softer and slower", "exRu": "Замедли и смягчи окончание", "exEn": "Slow and soften the ending", "reading": "кала́ндо"},
+  {"term": "Poco a poco crescendo", "topic": "динамика", "cls": "3-4", "defRu": "Понемногу увеличивая громкость", "defEn": "Growing louder little by little", "exRu": "Распредели усиление на восемь тактов", "exEn": "Spread the increase over eight bars", "reading": "по́ко а по́ко креше́ндо"},
+  {"term": "Subito piano (sub. p)", "topic": "динамика", "cls": "1-2", "defRu": "Внезапно тихо", "defEn": "Suddenly soft", "exRu": "После forte сразу перейди на p", "exEn": "Drop from forte straight to p", "reading": "су́бито пья́но"},
+  {"term": "Subito forte (sub. f)", "topic": "динамика", "cls": "1-2", "defRu": "Внезапно громко", "defEn": "Suddenly loud", "exRu": "Начни новый такт резко громче", "exEn": "Start the new bar suddenly louder", "reading": "су́бито фо́рте"},
+  {"term": "Mezza voce", "topic": "динамика", "cls": "5-6", "defRu": "Вполголоса, сдержанным звуком", "defEn": "In a restrained half voice", "exRu": "Спой куплет доверительно", "exEn": "Sing the verse intimately", "reading": "ме́дза во́че"},
+  {"term": "Animato", "topic": "характер", "cls": "3-4", "defRu": "Оживлённо", "defEn": "Animated", "exRu": "Оживи движение баса", "exEn": "Enliven the bass line", "reading": "анима́то"},
+  {"term": "Appassionato", "topic": "характер", "cls": "5-6", "defRu": "Страстно", "defEn": "Passionately", "exRu": "Спой тему с сильным чувством", "exEn": "Sing the theme intensely", "reading": "аппассьона́то"},
+  {"term": "Brillante", "topic": "характер", "cls": "3-4", "defRu": "Блестяще, ярко", "defEn": "Brilliantly", "exRu": "Придай пассажу блеск", "exEn": "Make the run sparkle", "reading": "брилля́нте"},
+  {"term": "Grazioso", "topic": "характер", "cls": "1-2", "defRu": "Грациозно, изящно", "defEn": "Gracefully", "exRu": "Сыграй менуэт изящно", "exEn": "Give the minuet grace", "reading": "грацио́зо"},
+  {"term": "Scherzando", "topic": "характер", "cls": "3-4", "defRu": "Шутливо, игриво", "defEn": "Playfully", "exRu": "Выдели озорные скачки", "exEn": "Bring out the playful leaps", "reading": "скерца́ндо"},
+  {"term": "Risoluto", "topic": "характер", "cls": "3-4", "defRu": "Решительно", "defEn": "Resolutely", "exRu": "Начни тему уверенно", "exEn": "Start the theme firmly", "reading": "ризолу́то"},
+  {"term": "Energico", "topic": "характер", "cls": "3-4", "defRu": "Энергично", "defEn": "Energetically", "exRu": "Придай ритму упругость", "exEn": "Give the rhythm spring", "reading": "эне́рджико"},
+  {"term": "Con fuoco", "topic": "характер", "cls": "5-6", "defRu": "С огнём, пылко", "defEn": "With fire", "exRu": "Сыграй финал горячо", "exEn": "Give the finale fire", "reading": "кон фуо́ко"},
+  {"term": "Con moto", "topic": "характер", "cls": "3-4", "defRu": "С движением", "defEn": "With motion", "exRu": "Веди фразу вперёд", "exEn": "Keep the phrase moving", "reading": "кон мо́то"},
+  {"term": "Con anima", "topic": "характер", "cls": "5-6", "defRu": "С душой, воодушевлённо", "defEn": "With spirit", "exRu": "Вдохни жизнь в повтор темы", "exEn": "Bring the returning theme to life", "reading": "кон а́нима"},
+  {"term": "Con espressione", "topic": "характер", "cls": "3-4", "defRu": "С выражением", "defEn": "With expression", "exRu": "Подчеркни смысл фразы", "exEn": "Shape the phrase expressively", "reading": "кон эспрессьо́не"},
+  {"term": "Con sentimento", "topic": "характер", "cls": "5-6", "defRu": "С чувством", "defEn": "With feeling", "exRu": "Спой романс проникновенно", "exEn": "Sing the romance with feeling", "reading": "кон сентиме́нто"},
+  {"term": "Affettuoso", "topic": "характер", "cls": "5-6", "defRu": "Ласково, сердечно", "defEn": "Affectionately", "exRu": "Смягчи начало колыбельной", "exEn": "Soften the opening of the lullaby", "reading": "аффеттуо́зо"},
+  {"term": "Amoroso", "topic": "характер", "cls": "5-6", "defRu": "С любовью", "defEn": "Lovingly", "exRu": "Спой мелодию тепло", "exEn": "Sing the melody warmly", "reading": "аморо́зо"},
+  {"term": "Delicato", "topic": "характер", "cls": "3-4", "defRu": "Тонко, деликатно", "defEn": "Delicately", "exRu": "Едва коснись струны", "exEn": "Touch the string gently", "reading": "делика́то"},
+  {"term": "Leggiero", "topic": "характер", "cls": "3-4", "defRu": "Легко, воздушно", "defEn": "Lightly", "exRu": "Играй восьмые невесомо", "exEn": "Keep the eighth notes weightless", "reading": "леджье́ро"},
+  {"term": "Misterioso", "topic": "характер", "cls": "3-4", "defRu": "Таинственно", "defEn": "Mysteriously", "exRu": "Создай ощущение тайны тихим басом", "exEn": "Use a quiet bass to suggest mystery", "reading": "мистерио́зо"},
+  {"term": "Malinconico", "topic": "характер", "cls": "5-6", "defRu": "Печально, задумчиво", "defEn": "Melancholically", "exRu": "Передай грусть в интонации", "exEn": "Let the phrase sound wistful", "reading": "малинко́нико"},
+  {"term": "Marciale", "topic": "характер", "cls": "3-4", "defRu": "Маршеобразно", "defEn": "In march style", "exRu": "Подчеркни чёткий шаг", "exEn": "Mark a steady marching step", "reading": "марча́ле"},
+  {"term": "Pastorale", "topic": "характер", "cls": "3-4", "defRu": "В пастушеском, безмятежном характере", "defEn": "In a peaceful pastoral style", "exRu": "Подражай напеву свирели", "exEn": "Imitate a shepherd’s pipe", "reading": "пастора́ле"},
+  {"term": "Patetico", "topic": "характер", "cls": "5-6", "defRu": "С возвышенным волнением", "defEn": "With deep emotion", "exRu": "Придай теме драматизм", "exEn": "Give the theme dramatic weight", "reading": "пате́тико"},
+  {"term": "Pesante", "topic": "характер", "cls": "3-4", "defRu": "Тяжеловесно", "defEn": "Heavily", "exRu": "Сыграй бас весомо", "exEn": "Give the bass weight", "reading": "пеза́нте"},
+  {"term": "Religioso", "topic": "характер", "cls": "5-6", "defRu": "Благоговейно", "defEn": "Reverently", "exRu": "Исполни хорал сосредоточенно", "exEn": "Play the chorale with reverence", "reading": "релиджо́зо"},
+  {"term": "Serioso", "topic": "характер", "cls": "3-4", "defRu": "Серьёзно", "defEn": "Seriously", "exRu": "Сохрани строгий характер", "exEn": "Maintain a sober mood", "reading": "серио́зо"},
+  {"term": "Sonoro", "topic": "характер", "cls": "3-4", "defRu": "Звучно, полным тоном", "defEn": "Resonantly", "exRu": "Дай аккорду зазвучать полно", "exEn": "Let the chord ring fully", "reading": "соно́ро"},
+  {"term": "Spiritoso", "topic": "характер", "cls": "5-6", "defRu": "Живо, с остроумием", "defEn": "With lively wit", "exRu": "Ответь на фразу задорно", "exEn": "Give a witty musical reply", "reading": "спирито́зо"},
+  {"term": "Teneramente", "topic": "характер", "cls": "3-4", "defRu": "Нежно", "defEn": "Tenderly", "exRu": "Сыграй мягкое вступление", "exEn": "Play the opening tenderly", "reading": "тенераме́нте"},
+  {"term": "Triste", "topic": "характер", "cls": "3-4", "defRu": "Грустно", "defEn": "Sadly", "exRu": "Передай печаль мелодии", "exEn": "Convey the sadness of the tune", "reading": "три́сте"},
+  {"term": "Furioso", "topic": "характер", "cls": "5-6", "defRu": "Неистово", "defEn": "Furiously", "exRu": "Передай бурю в быстрых пассажах", "exEn": "Evoke a storm in rapid runs", "reading": "фурио́зо"},
+  {"term": "Grandioso", "topic": "характер", "cls": "5-6", "defRu": "Величественно, с размахом", "defEn": "On a grand scale", "exRu": "Раскрой мощь финала", "exEn": "Bring out the grandeur of the finale", "reading": "грандио́зо"},
+  {"term": "Solenne", "topic": "характер", "cls": "5-6", "defRu": "Торжественно", "defEn": "Solemnly", "exRu": "Сыграй вступление как гимн", "exEn": "Play the opening like an anthem", "reading": "соле́нне"},
+  {"term": "Eroico", "topic": "характер", "cls": "5-6", "defRu": "Героически", "defEn": "Heroically", "exRu": "Подчеркни призывные интонации", "exEn": "Bring out the heroic calls", "reading": "эро́ико"},
+  {"term": "Dolce cantabile", "topic": "характер", "cls": "3-4", "defRu": "Мягко и певуче", "defEn": "Sweetly and lyrically", "exRu": "Соедини звуки нежной мелодии", "exEn": "Connect the notes of the gentle tune", "reading": "до́льче канта́биле"},
+  {"term": "Lusingando", "topic": "характер", "cls": "7-8", "defRu": "Вкрадчиво, лаская слух", "defEn": "In a coaxing manner", "exRu": "Сыграй ответ мягко и маняще", "exEn": "Give the reply a coaxing tone", "reading": "лузинга́ндо"},
+  {"term": "Con dolore", "topic": "характер", "cls": "5-6", "defRu": "С болью, скорбно", "defEn": "With sorrow", "exRu": "Передай скорбь в нисходящей фразе", "exEn": "Express grief in the falling phrase", "reading": "кон доло́ре"},
+  {"term": "Legato", "topic": "штрихи", "cls": "1-2", "defRu": "Связно, без разрывов между звуками", "defEn": "Smoothly connected notes", "exRu": "Спой три ноты на одном дыхании", "exEn": "Sing three notes in one breath", "reading": "лега́то"},
+  {"term": "Non legato", "topic": "штрихи", "cls": "1-2", "defRu": "Раздельно, с небольшими промежутками", "defEn": "Detached with small gaps", "exRu": "Чуть раздели четверти", "exEn": "Separate the quarters slightly", "reading": "нон лега́то"},
+  {"term": "Legatissimo", "topic": "штрихи", "cls": "3-4", "defRu": "Предельно связно", "defEn": "As smoothly connected as possible", "exRu": "Сделай смену звуков незаметной", "exEn": "Make the transitions seamless", "reading": "легати́ссимо"},
+  {"term": "Staccatissimo", "topic": "штрихи", "cls": "3-4", "defRu": "Предельно коротко и отрывисто", "defEn": "Extremely short and detached", "exRu": "Сыграй ещё короче стаккато", "exEn": "Play even shorter than staccato", "reading": "стаккати́ссимо"},
+  {"term": "Portato", "topic": "штрихи", "cls": "3-4", "defRu": "Мягко отделяя выдержанные звуки", "defEn": "Gently separated sustained notes", "exRu": "Слегка отдели ноты под лигой с точками", "exEn": "Gently separate dotted notes under a slur", "reading": "порта́то"},
+  {"term": "Marcato", "topic": "штрихи", "cls": "3-4", "defRu": "Отчётливо подчёркивая звуки", "defEn": "With marked emphasis", "exRu": "Выдели каждую ноту темы", "exEn": "Mark each note of the theme", "reading": "марка́то"},
+  {"term": "Tenuto (ten.)", "topic": "штрихи", "cls": "1-2", "defRu": "Выдерживая полную длительность звука", "defEn": "Held for the full value", "exRu": "Додержи четверть до следующей доли", "exEn": "Hold the quarter to the next beat", "reading": "тену́то"},
+  {"term": "Акцент", "topic": "штрихи", "cls": "1-2", "defRu": "Выделение звука среди других", "defEn": "Emphasis on a note", "exRu": "Подчеркни вторую долю", "exEn": "Stress beat two"},
+  {"term": "Артикуляция", "topic": "штрихи", "cls": "3-4", "defRu": "Способ произнесения и соединения звуков", "defEn": "How notes are shaped and connected", "exRu": "Сравни legato и staccato", "exEn": "Compare legato and staccato"},
+  {"term": "Штрих", "topic": "штрихи", "cls": "1-2", "defRu": "Приём извлечения и ведения звука", "defEn": "A manner of producing and sustaining a note", "exRu": "Сыграй гамму разными штрихами", "exEn": "Try different strokes on a scale"},
+  {"term": "Деташе", "topic": "штрихи", "cls": "3-4", "defRu": "Отдельное движение смычка на каждый звук", "defEn": "A separate bow stroke for each note", "exRu": "Чередуй смычок вниз и вверх", "exEn": "Alternate down and up bows", "alias": "détaché"},
+  {"term": "Мартле", "topic": "штрихи", "cls": "5-6", "defRu": "Резко начатый отделённый смычковый штрих", "defEn": "A hammered, detached bow stroke", "exRu": "Отпусти давление сразу после атаки", "exEn": "Release pressure after the attack", "alias": "martelé"},
+  {"term": "Спиккато", "topic": "штрихи", "cls": "5-6", "defRu": "Короткий штрих с отскоком смычка", "defEn": "A short bouncing bow stroke", "exRu": "Пусть смычок отскакивает от струны", "exEn": "Let the bow bounce off the string", "alias": "spiccato"},
+  {"term": "Сотийе", "topic": "штрихи", "cls": "7-8", "defRu": "Быстрый пружинящий штрих с колебанием трости смычка", "defEn": "A rapid stroke using the spring of the bow stick", "exRu": "Сыграй лёгкие быстрые шестнадцатые", "exEn": "Play light quick sixteenths", "alias": "sautillé"},
+  {"term": "Рикошет", "topic": "штрихи", "cls": "7-8", "defRu": "Несколько отскоков смычка за одно движение", "defEn": "Several bow rebounds in one direction", "exRu": "Сыграй три звука одним броском", "exEn": "Play three notes with one throw", "alias": "ricochet"},
+  {"term": "Лурэ", "topic": "штрихи", "cls": "5-6", "defRu": "Мягкие импульсы на одном движении смычка", "defEn": "Gentle pulses within one bow stroke", "exRu": "Выдели три звука одним смычком", "exEn": "Pulse three notes in one bow", "alias": "louré"},
+  {"term": "Портаменто", "topic": "штрихи", "cls": "5-6", "defRu": "Плавный переход по высоте между звуками", "defEn": "A smooth pitch connection between notes", "exRu": "Мягко скользни голосом к верхнему звуку", "exEn": "Glide gently to the high note", "alias": "portamento"},
+  {"term": "Глиссандо", "topic": "штрихи", "cls": "3-4", "defRu": "Скольжение от звука к звуку через промежуточные высоты", "defEn": "A sweep through intervening pitches", "exRu": "Проведи пальцем по белым клавишам", "exEn": "Sweep across the white keys", "alias": "glissando"},
+  {"term": "Начальная атака звука", "topic": "штрихи", "cls": "1-2", "defRu": "Способ начала звучания", "defEn": "How a sound begins", "exRu": "Сравни мягкое и резкое начало", "exEn": "Compare a soft and a sharp onset"},
+  {"term": "Снятие звука", "topic": "штрихи", "cls": "1-2", "defRu": "Момент и способ завершения звучания", "defEn": "The timing and manner of release", "exRu": "Закончите аккорд одновременно", "exEn": "Release the chord together"},
+  {"term": "Тремоло", "topic": "приёмы", "cls": "1-2", "defRu": "Быстрое повторение звука или чередование звуков", "defEn": "Rapid repetition or alternation of notes", "exRu": "Продли звук домры частыми ударами медиатора", "exEn": "Sustain a domra tone with rapid pick strokes", "alias": "tremolo"},
+  {"term": "Пиццикато", "topic": "приёмы", "cls": "1-2", "defRu": "Извлечение звука щипком струны", "defEn": "Plucking a string", "exRu": "Щипни струну балалайки большим пальцем", "exEn": "Pluck a balalaika string with the thumb", "alias": "pizzicato pizz."},
+  {"term": "Двойное пиццикато", "topic": "приёмы", "cls": "3-4", "defRu": "На балалайке – чередование щипков большим и указательным пальцами", "defEn": "Alternating thumb and index plucks on balalaika", "exRu": "Сыграй ровные восьмые двумя пальцами", "exEn": "Alternate two fingers for steady eighths"},
+  {"term": "Одинарное пиццикато", "topic": "приёмы", "cls": "1-2", "defRu": "На балалайке – отдельные щипки большим пальцем", "defEn": "Individual thumb plucks on balalaika", "exRu": "Сыграй открытые струны большим пальцем", "exEn": "Pluck open strings with the thumb"},
+  {"term": "Бряцание", "topic": "приёмы", "cls": "1-2", "defRu": "Удары указательным пальцем по струнам балалайки вниз и вверх", "defEn": "Down and up strums with the index finger on balalaika", "exRu": "Чередуй удары по трём струнам", "exEn": "Alternate strokes across three strings"},
+  {"term": "Дробь", "topic": "приёмы", "cls": "3-4", "defRu": "Быстрые последовательные удары разными пальцами по струнам балалайки", "defEn": "A roll of successive finger strokes on balalaika", "exRu": "Раскрой пальцы веером на аккорде", "exEn": "Fan the fingers across a chord"},
+  {"term": "Большая дробь", "topic": "приёмы", "cls": "5-6", "defRu": "Дробь пятью пальцами от мизинца до большого", "defEn": "A five-finger roll from little finger to thumb", "exRu": "Заверши ударом большого пальца", "exEn": "Finish with the thumb"},
+  {"term": "Малая дробь", "topic": "приёмы", "cls": "3-4", "defRu": "Дробь четырьмя пальцами от мизинца до указательного", "defEn": "A four-finger roll from little to index finger", "exRu": "Заверши ударом указательного пальца", "exEn": "Finish with the index finger"},
+  {"term": "Щипок", "topic": "приёмы", "cls": "1-2", "defRu": "Оттягивание и отпускание струны для получения звука", "defEn": "Pulling and releasing a string to sound it", "exRu": "Отпусти натянутую пальцем струну", "exEn": "Release a string after drawing it aside"},
+  {"term": "Подцеп", "topic": "приёмы", "cls": "3-4", "defRu": "Извлечение звука зацеплением струны снизу", "defEn": "Sounding a string by catching it from below", "exRu": "Подцепи первую струну указательным пальцем", "exEn": "Catch the first string with the index finger"},
+  {"term": "Флажолет", "topic": "приёмы", "cls": "3-4", "defRu": "Звук обертона при лёгком касании струны в узловой точке", "defEn": "An overtone produced by touching a string at a node", "exRu": "Коснись струны над XII ладом", "exEn": "Touch the string above fret XII", "alias": "harmonic"},
+  {"term": "Натуральный флажолет", "topic": "приёмы", "cls": "3-4", "defRu": "Флажолет на открытой струне", "defEn": "A harmonic on an open string", "exRu": "Извлеки обертон над VII ладом", "exEn": "Sound a harmonic above fret VII"},
+  {"term": "Искусственный флажолет", "topic": "приёмы", "cls": "5-6", "defRu": "Флажолет на предварительно прижатой струне", "defEn": "A harmonic on a stopped string", "exRu": "Прижми II лад и коснись струны над XIV", "exEn": "Stop fret II and touch above XIV"},
+  {"term": "Вибрато", "topic": "приёмы", "cls": "3-4", "defRu": "Небольшие периодические колебания высоты звука", "defEn": "Small periodic variations in pitch", "exRu": "Оживи долгую ноту плавным колебанием", "exEn": "Add a gentle oscillation to a long note", "alias": "vibrato"},
+  {"term": "Баррэ", "topic": "приёмы", "cls": "3-4", "defRu": "Прижатие нескольких струн одним пальцем", "defEn": "Stopping several strings with one finger", "exRu": "Прижми две струны указательным пальцем", "exEn": "Stop two strings with the index finger", "alias": "barré барре"},
+  {"term": "Апояндо", "topic": "приёмы", "cls": "1-2", "defRu": "Гитарный щипок с опорой на соседнюю струну", "defEn": "A guitar rest stroke", "exRu": "После щипка останови палец на соседней струне", "exEn": "Rest the finger on the next string", "alias": "apoyando"},
+  {"term": "Тирандо", "topic": "приёмы", "cls": "1-2", "defRu": "Гитарный щипок без опоры на соседнюю струну", "defEn": "A free stroke on guitar", "exRu": "Сохрани звучание соседней струны", "exEn": "Let the adjacent string keep ringing", "alias": "tirando"},
+  {"term": "Расгеадо", "topic": "приёмы", "cls": "5-6", "defRu": "Гитарный бой с быстрым раскрытием пальцев по струнам", "defEn": "A fanned strum used in flamenco", "exRu": "Раскрой пальцы по очереди на аккорде", "exEn": "Unfold the fingers in turn over the chord", "alias": "rasgueado расгео"},
+  {"term": "Арпеджиато", "topic": "приёмы", "cls": "3-4", "defRu": "Исполнение звуков аккорда последовательно с небольшим сдвигом", "defEn": "Rolling the notes of a chord in quick succession", "exRu": "Разверни аккорд от баса вверх", "exEn": "Roll the chord from the bass up", "alias": "arpeggiato"},
+  {"term": "Глушение", "topic": "приёмы", "cls": "1-2", "defRu": "Остановка или приглушение колебаний струны", "defEn": "Stopping or damping a vibrating string", "exRu": "Останови бас перед паузой", "exEn": "Mute the bass before a rest"},
+  {"term": "Перебор", "topic": "приёмы", "cls": "1-2", "defRu": "Последовательное извлечение звуков на разных струнах", "defEn": "Picking individual strings in a pattern", "exRu": "Сыграй струны 5–3–2–1–2–3", "exEn": "Pick strings 5–3–2–1–2–3", "alias": "fingerpicking"},
+  {"term": "Hammer-on", "topic": "приёмы", "cls": "3-4", "defRu": "Восходящее легато ударом пальца по струне на грифе", "defEn": "Sounding a higher fret by tapping the string down", "exRu": "После открытой струны ударь по II ладу", "exEn": "Hammer onto fret II from an open string", "reading": "хэ́ммер-он"},
+  {"term": "Pull-off", "topic": "приёмы", "cls": "3-4", "defRu": "Нисходящее легато с лёгким срывом пальца со струны", "defEn": "Sounding a lower note by pulling a finger off", "exRu": "Сорви палец с III лада на открытый звук", "exEn": "Pull off fret III to the open string", "reading": "пул-о́фф"},
+  {"term": "Слайд", "topic": "приёмы", "cls": "3-4", "defRu": "Скольжение пальца вдоль прижатой струны", "defEn": "Sliding a finger along a stopped string", "exRu": "Скользни с III лада на V", "exEn": "Slide from fret III to V", "alias": "slide"},
+  {"term": "Бенд", "topic": "приёмы", "cls": "5-6", "defRu": "Повышение звука поперечной подтяжкой струны", "defEn": "Raising pitch by bending a string sideways", "exRu": "Подтяни звук на полтона", "exEn": "Bend up a semitone", "alias": "bend подтяжка"},
+  {"term": "Poco", "topic": "указания", "cls": "1-2", "defRu": "Немного", "defEn": "A little", "exRu": "Poco forte", "exEn": "Poco forte", "reading": "по́ко"},
+  {"term": "Poco a poco", "topic": "указания", "cls": "3-4", "defRu": "Мало-помалу", "defEn": "Little by little", "exRu": "Poco a poco rallentando", "exEn": "Poco a poco rallentando", "reading": "по́ко а по́ко"},
+  {"term": "Molto", "topic": "указания", "cls": "1-2", "defRu": "Очень, много", "defEn": "Very, much", "exRu": "Molto allegro", "exEn": "Molto allegro", "reading": "мо́льто"},
+  {"term": "Assai", "topic": "указания", "cls": "3-4", "defRu": "Весьма, в значительной степени", "defEn": "Very, considerably", "exRu": "Adagio assai", "exEn": "Adagio assai", "reading": "асса́и"},
+  {"term": "Più", "topic": "указания", "cls": "1-2", "defRu": "Более", "defEn": "More", "exRu": "Più forte", "exEn": "Più forte", "reading": "пью"},
+  {"term": "Meno", "topic": "указания", "cls": "1-2", "defRu": "Менее", "defEn": "Less", "exRu": "Meno piano", "exEn": "Meno piano", "reading": "ме́но"},
+  {"term": "Sempre", "topic": "указания", "cls": "1-2", "defRu": "Всё время, неизменно", "defEn": "Always, throughout", "exRu": "Sempre legato", "exEn": "Sempre legato", "reading": "се́мпре"},
+  {"term": "Subito", "topic": "указания", "cls": "1-2", "defRu": "Внезапно, сразу", "defEn": "Suddenly, at once", "exRu": "Subito pp", "exEn": "Subito pp", "reading": "су́бито"},
+  {"term": "Troppo", "topic": "указания", "cls": "3-4", "defRu": "Слишком", "defEn": "Too much", "exRu": "Non troppo lento", "exEn": "Non troppo lento", "reading": "тро́ппо"},
+  {"term": "Non troppo", "topic": "указания", "cls": "3-4", "defRu": "Не слишком", "defEn": "Not too much", "exRu": "Allegro non troppo", "exEn": "Allegro non troppo", "reading": "нон тро́ппо"},
+  {"term": "Quasi", "topic": "указания", "cls": "3-4", "defRu": "Как бы, почти", "defEn": "As if, almost", "exRu": "Quasi una fantasia", "exEn": "Quasi una fantasia", "reading": "ква́зи"},
+  {"term": "Senza", "topic": "указания", "cls": "3-4", "defRu": "Без", "defEn": "Without", "exRu": "Senza pedale", "exEn": "Senza pedale", "reading": "се́нца"},
+  {"term": "Con", "topic": "указания", "cls": "1-2", "defRu": "С, вместе с", "defEn": "With", "exRu": "Con brio", "exEn": "Con brio", "reading": "кон"},
+  {"term": "Ma", "topic": "указания", "cls": "3-4", "defRu": "Но", "defEn": "But", "exRu": "Lento ma non troppo", "exEn": "Lento ma non troppo", "reading": "ма"},
+  {"term": "Ma non troppo", "topic": "указания", "cls": "3-4", "defRu": "Но не слишком", "defEn": "But not excessively", "exRu": "Allegro ma non troppo", "exEn": "Allegro ma non troppo", "reading": "ма нон тро́ппо"},
+  {"term": "Simile (sim.)", "topic": "указания", "cls": "1-2", "defRu": "Продолжать тем же способом", "defEn": "Continue in the same manner", "exRu": "Сохрани указанный штрих в следующих тактах", "exEn": "Keep the same stroke in the next bars", "reading": "си́миле"},
+  {"term": "Come prima", "topic": "указания", "cls": "3-4", "defRu": "Как прежде", "defEn": "As before", "exRu": "Верни характер начала", "exEn": "Restore the opening character", "reading": "ко́ме при́ма"},
+  {"term": "Ad libitum (ad lib.)", "topic": "указания", "cls": "5-6", "defRu": "По усмотрению исполнителя", "defEn": "At the performer’s discretion", "exRu": "Партию ad lib. можно опустить", "exEn": "An ad lib. part may be omitted", "reading": "ад ли́битум"},
+  {"term": "A piacere", "topic": "указания", "cls": "5-6", "defRu": "По желанию, свободно в темпе", "defEn": "At pleasure, freely in time", "exRu": "Сыграй каденцию свободно", "exEn": "Play the cadenza freely", "reading": "а пьяче́ре"},
+  {"term": "Dal Segno (D.S.)", "topic": "указания", "cls": "3-4", "defRu": "Повторить от знака Segno", "defEn": "Go back to the sign", "exRu": "D.S. al Fine", "exEn": "D.S. al Fine", "reading": "даль се́ньо"},
+  {"term": "Al Fine", "topic": "указания", "cls": "1-2", "defRu": "До обозначения Fine", "defEn": "Until the word Fine", "exRu": "D.C. al Fine", "exEn": "D.C. al Fine", "reading": "аль фи́не"},
+  {"term": "Al Coda", "topic": "указания", "cls": "3-4", "defRu": "При повторе перейти к коде в указанном месте", "defEn": "On the repeat jump to the coda where marked", "exRu": "D.S. al Coda", "exEn": "D.S. al Coda", "reading": "аль ко́да"},
+  {"term": "Segno", "topic": "указания", "cls": "3-4", "defRu": "Знак, к которому возвращаются по указанию D.S.", "defEn": "The sign to return to after D.S.", "exRu": "Найди знак 𝄋 перед повтором", "exEn": "Locate 𝄋 before repeating", "reading": "се́ньо"},
+  {"term": "Tacet", "topic": "указания", "cls": "5-6", "defRu": "Исполнитель молчит в указанной части", "defEn": "Remain silent for the indicated section", "exRu": "Солист пропускает всю часть", "exEn": "The soloist rests for the movement", "reading": "та́чет"},
+  {"term": "Attacca", "topic": "указания", "cls": "3-4", "defRu": "Сразу начать следующую часть без перерыва", "defEn": "Continue immediately into the next movement", "exRu": "Соедини две части без паузы", "exEn": "Join the movements without a break", "reading": "атта́кка"},
+  {"term": "Нота", "topic": "нотация", "cls": "1-2", "defRu": "Знак высоты и длительности звука", "defEn": "A sign for pitch and duration", "exRu": "Запиши четверть до", "exEn": "Write a quarter note C", "alias": "note"},
+  {"term": "Нотный стан", "topic": "нотация", "cls": "1-2", "defRu": "Пять линеек для записи нот", "defEn": "Five lines for writing notes", "exRu": "Считай линейки снизу вверх", "exEn": "Count lines from the bottom", "alias": "staff нотоносец"},
+  {"term": "Нотный ключ", "topic": "нотация", "cls": "1-2", "defRu": "Знак, задающий высоту нот на стане", "defEn": "A sign assigning pitches to staff positions", "exRu": "Проверь ключ перед чтением", "exEn": "Check the clef before reading", "alias": "clef"},
+  {"term": "Скрипичный ключ", "topic": "нотация", "cls": "1-2", "defRu": "Ключ соль на второй линейке", "defEn": "G clef on the second line", "exRu": "На второй линейке соль первой октавы", "exEn": "G4 is on line two", "alias": "treble clef ключ соль"},
+  {"term": "Басовый ключ", "topic": "нотация", "cls": "1-2", "defRu": "Ключ фа на четвёртой линейке", "defEn": "F clef on the fourth line", "exRu": "Между точками ключа фа малой октавы", "exEn": "F3 lies between the dots", "alias": "bass clef ключ фа"},
+  {"term": "Альтовый ключ", "topic": "нотация", "cls": "5-6", "defRu": "Ключ до на третьей линейке", "defEn": "C clef on the third line", "exRu": "Альтист читает до первой октавы на средней линейке", "exEn": "Viola players read middle C on line three", "alias": "alto clef"},
+  {"term": "Теноровый ключ", "topic": "нотация", "cls": "5-6", "defRu": "Ключ до на четвёртой линейке", "defEn": "C clef on the fourth line", "exRu": "Найди до первой октавы на четвёртой линейке", "exEn": "Find middle C on line four", "alias": "tenor clef"},
+  {"term": "Октава как регистр", "topic": "нотация", "cls": "1-2", "defRu": "Участок звукоряда от до до следующего си включительно", "defEn": "A register spanning C through B", "exRu": "В первой октаве семь основных ступеней – от «до» до «си»", "exEn": "C4 through B4", "alias": "octave register"},
+  {"term": "Регистр", "topic": "нотация", "cls": "1-2", "defRu": "Часть диапазона с близкой окраской звуков", "defEn": "Part of a range with a similar tone color", "exRu": "Сравни низкий и высокий регистры", "exEn": "Compare low and high registers", "alias": "register"},
+  {"term": "Звукоряд", "topic": "нотация", "cls": "1-2", "defRu": "Звуки системы по порядку высоты", "defEn": "Pitches of a system arranged in order", "exRu": "До, ре, ми, фа, соль, ля, си", "exEn": "C D E F G A B", "alias": "pitch series"},
+  {"term": "Высота звука", "topic": "нотация", "cls": "1-2", "defRu": "Свойство, по которому различают высокие и низкие звуки", "defEn": "How high or low a sound is", "exRu": "Соль первой октавы выше ми первой", "exEn": "G4 is higher than E4", "alias": "pitch"},
+  {"term": "Длительность", "topic": "нотация", "cls": "1-2", "defRu": "Время звучания ноты или молчания паузы", "defEn": "The time occupied by a note or rest", "exRu": "Половинная равна двум четвертям", "exEn": "A half equals two quarters", "alias": "note value"},
+  {"term": "Пауза", "topic": "нотация", "cls": "1-2", "defRu": "Знак молчания определённой длительности", "defEn": "A sign for measured silence", "exRu": "Пропусти одну долю четвертной паузы в 4/4", "exEn": "Rest one beat for a quarter rest in 4/4", "alias": "rest"},
+  {"term": "Штиль", "topic": "нотация", "cls": "1-2", "defRu": "Вертикальная черта у головки ноты", "defEn": "The vertical line attached to a notehead", "exRu": "У половинной есть штиль", "exEn": "A half note has a stem", "alias": "stem"},
+  {"term": "Ребро", "topic": "нотация", "cls": "1-2", "defRu": "Черта, объединяющая штили коротких нот", "defEn": "A beam joining stems of short notes", "exRu": "Две восьмые соединены одним ребром", "exEn": "Two eighths share one beam", "alias": "beam вязка"},
+  {"term": "Добавочная линейка", "topic": "нотация", "cls": "1-2", "defRu": "Короткая линейка выше или ниже стана", "defEn": "A short line extending the staff", "exRu": "В скрипичном ключе до первой октавы пишут на первой добавочной снизу", "exEn": "Middle C sits one ledger line below the treble staff", "alias": "ledger line"},
+  {"term": "Дубль-диез", "topic": "нотация", "cls": "3-4", "defRu": "Повышает основную ступень на два полутона", "defEn": "Raises a natural pitch by two semitones", "exRu": "Фа𝄪 звучит на фортепиано как соль", "exEn": "F𝄪 sounds like G on piano", "alias": "double sharp 𝄪"},
+  {"term": "Дубль-бемоль", "topic": "нотация", "cls": "3-4", "defRu": "Понижает основную ступень на два полутона", "defEn": "Lowers a natural pitch by two semitones", "exRu": "Си𝄫 звучит на фортепиано как ля", "exEn": "B𝄫 sounds like A on piano", "alias": "double flat 𝄫"},
+  {"term": "Альтерация", "topic": "нотация", "cls": "3-4", "defRu": "Изменение высоты ступени без смены её буквенного названия", "defEn": "Changing a pitch without changing its letter name", "exRu": "Фа превращается в фа♯", "exEn": "F becomes F♯", "alias": "alteration"},
+  {"term": "Энгармонизм", "topic": "нотация", "cls": "5-6", "defRu": "Разное написание одинаковой высоты в равномерной темперации", "defEn": "Different spellings of the same equal-tempered pitch", "exRu": "До♯ и ре♭ на одной клавише", "exEn": "C♯ and D♭ share a piano key", "alias": "enharmonic equivalence"},
+  {"term": "Ключевые знаки", "topic": "нотация", "cls": "1-2", "defRu": "Знаки альтерации при ключе для всех октав", "defEn": "Accidentals at the clef applying across octaves", "exRu": "В ре мажоре фа♯ и до♯", "exEn": "D major has F♯ and C♯", "alias": "key signature"},
+  {"term": "Случайные знаки", "topic": "нотация", "cls": "1-2", "defRu": "Знаки перед нотами, обычно действующие до конца такта в данной октаве", "defEn": "Signs before notes normally lasting to the barline in that octave", "exRu": "Бекар отменяет ключевой диез в такте", "exEn": "A natural cancels a sharp for the bar", "alias": "accidentals"},
+  {"term": "Лига продления", "topic": "нотация", "cls": "1-2", "defRu": "Дуга, объединяющая длительности нот одной высоты", "defEn": "A curve joining equal pitches into one sustained sound", "exRu": "Две связанные четверти звучат как половинная", "exEn": "Two tied quarters sound as one half", "alias": "tie соединительная лига"},
+  {"term": "Вольта", "topic": "нотация", "cls": "1-2", "defRu": "Вариант окончания для определённого повтора", "defEn": "A numbered ending for a repeat", "exRu": "Во второй раз играй второе окончание", "exEn": "Take ending two on the repeat", "alias": "volta ending"},
+  {"term": "Знак повторения", "topic": "нотация", "cls": "1-2", "defRu": "Две точки у двойной черты, обозначающие повтор участка", "defEn": "Dots at a double bar marking a repeat", "exRu": "𝄆 A 𝄇 → A A", "exEn": "𝄆 A 𝄇 → A A", "alias": "repeat sign реприза"},
+  {"term": "Ритм", "topic": "ритм", "cls": "1-2", "defRu": "Последовательность длительностей звуков и пауз", "defEn": "A pattern of note and rest durations", "exRu": "Хлопни четверть и две восьмые", "exEn": "Clap a quarter and two eighths", "alias": "rhythm"},
+  {"term": "Метр", "topic": "ритм", "cls": "1-2", "defRu": "Регулярное чередование сильных и слабых долей", "defEn": "A recurring pattern of strong and weak beats", "exRu": "Считай раз-два-три с опорой на раз", "exEn": "Count ONE two three", "alias": "meter"},
+  {"term": "Размер", "topic": "ритм", "cls": "1-2", "defRu": "Обозначение количества и длительности долей такта", "defEn": "Notation for the metrical content of a bar", "exRu": "В 3/4 три четвертные доли", "exEn": "3/4 has three quarter beats", "alias": "time signature"},
+  {"term": "Такт", "topic": "ритм", "cls": "1-2", "defRu": "Отрезок между соседними тактовыми чертами", "defEn": "Music between successive barlines", "exRu": "Заполни такт 2/4 четырьмя восьмыми", "exEn": "Fill a 2/4 bar with four eighths", "alias": "bar measure"},
+  {"term": "Тактовая черта", "topic": "ритм", "cls": "1-2", "defRu": "Вертикальная линия между тактами", "defEn": "A vertical line separating bars", "exRu": "Поставь черту после трёх четвертей в 3/4", "exEn": "Draw a line after three quarters in 3/4", "alias": "barline"},
+  {"term": "Доля", "topic": "ритм", "cls": "1-2", "defRu": "Единица метрического пульса", "defEn": "A unit of metrical pulse", "exRu": "Отстучи две доли в 2/4", "exEn": "Tap two beats in 2/4", "alias": "beat"},
+  {"term": "Сильная доля", "topic": "ритм", "cls": "1-2", "defRu": "Главная метрическая опора такта", "defEn": "The main metrical stress of a bar", "exRu": "В вальсе опора на раз", "exEn": "Feel beat one in a waltz", "alias": "downbeat"},
+  {"term": "Слабая доля", "topic": "ритм", "cls": "1-2", "defRu": "Доля без сильного метрического акцента", "defEn": "A metrically unstressed beat", "exRu": "Вторая доля в 2/4", "exEn": "Beat two in 2/4", "alias": "weak beat"},
+  {"term": "Затакт", "topic": "ритм", "cls": "1-2", "defRu": "Неполный такт перед первой сильной долей", "defEn": "An incomplete bar before the first downbeat", "exRu": "Начни песню с последней восьмой перед тактом", "exEn": "Start on the eighth before beat one", "alias": "pickup anacrusis"},
+  {"term": "Синкопа", "topic": "ритм", "cls": "3-4", "defRu": "Смещение акцента на более слабое время", "defEn": "A shift of emphasis to a weaker beat or subdivision", "exRu": "В 2/4 сыграй восьмую, четверть и восьмую", "exEn": "In 2/4 play eighth, quarter, eighth", "alias": "syncopation"},
+  {"term": "Пунктирный ритм", "topic": "ритм", "cls": "1-2", "defRu": "Рисунок из ноты с точкой и более короткой ноты", "defEn": "A dotted note paired with a shorter note", "exRu": "Восьмая с точкой и шестнадцатая", "exEn": "Dotted eighth and sixteenth", "alias": "dotted rhythm"},
+  {"term": "Двойной пунктир", "topic": "ритм", "cls": "3-4", "defRu": "Рисунок с двумя точками, прибавляющими половину и четверть исходной длительности", "defEn": "A rhythm with a note extended by half and a quarter of its value", "exRu": "Четверть с двумя точками равна семи шестнадцатым", "exEn": "A double-dotted quarter equals seven sixteenths", "alias": "double dotted rhythm"},
+  {"term": "Триоль", "topic": "ритм", "cls": "3-4", "defRu": "Три равные части вместо двух того же вида", "defEn": "Three equal notes in the time of two", "exRu": "Три восьмые за одну четверть", "exEn": "Three eighths in one quarter", "alias": "triplet"},
+  {"term": "Дуоль", "topic": "ритм", "cls": "5-6", "defRu": "Две равные части вместо трёх", "defEn": "Two equal notes in the time of three", "exRu": "Две восьмые за четверть с точкой в 6/8", "exEn": "Two eighths in a dotted quarter in 6/8", "alias": "duplet"},
+  {"term": "Квартоль", "topic": "ритм", "cls": "5-6", "defRu": "Четыре равные части вместо трёх или шести", "defEn": "Four equal notes in place of three or six", "exRu": "Четыре восьмые вместо трёх", "exEn": "Four eighths in the time of three", "alias": "quadruplet"},
+  {"term": "Квинтоль", "topic": "ритм", "cls": "5-6", "defRu": "Пять равных частей за время обычной группы", "defEn": "Five equal notes in a regular group’s duration", "exRu": "Пять шестнадцатых вместо четырёх", "exEn": "Five sixteenths in the time of four", "alias": "quintuplet"},
+  {"term": "Секстоль", "topic": "ритм", "cls": "5-6", "defRu": "Шесть равных частей вместо обычной группы, часто четырёх", "defEn": "Six equal notes, often in the time of four", "exRu": "Шесть шестнадцатых за четверть", "exEn": "Six sixteenths in one quarter", "alias": "sextuplet"},
+  {"term": "Полиритмия", "topic": "ритм", "cls": "7-8", "defRu": "Одновременное сочетание разных ритмических делений", "defEn": "Simultaneous contrasting rhythmic divisions", "exRu": "Одна рука играет три, другая две ноты за долю", "exEn": "Play three against two", "alias": "polyrhythm"},
+  {"term": "Группировка длительностей", "topic": "ритм", "cls": "1-2", "defRu": "Объединение нот в группы по строению метра", "defEn": "Grouping notes to show the meter", "exRu": "В 6/8 объедини восьмые по три", "exEn": "Beam eighths in threes in 6/8", "alias": "beaming"},
+  {"term": "Переменный размер", "topic": "ритм", "cls": "3-4", "defRu": "Смена размеров в ходе пьесы", "defEn": "Meter changes within a piece", "exRu": "2/4 → 3/4 → 2/4", "exEn": "2/4 → 3/4 → 2/4", "alias": "changing meter"},
+  {"term": "Интервал", "topic": "интервалы", "cls": "1-2", "defRu": "Расстояние по высоте между двумя звуками", "defEn": "Pitch distance between two notes", "exRu": "От «до» до «ми» вверх – терция", "exEn": "C up to E is a third", "alias": "interval"},
+  {"term": "Прима", "topic": "интервалы", "cls": "1-2", "defRu": "Интервал в пределах одной ступени", "defEn": "An interval on one staff degree", "exRu": "До–до одной высоты", "exEn": "C4–C4", "alias": "unison ч.1"},
+  {"term": "Секунда", "topic": "интервалы", "cls": "1-2", "defRu": "Интервал в две ступени", "defEn": "An interval spanning two degrees", "exRu": "До–ре вверх", "exEn": "C4–D4", "alias": "second"},
+  {"term": "Терция", "topic": "интервалы", "cls": "1-2", "defRu": "Интервал в три ступени", "defEn": "An interval spanning three degrees", "exRu": "До–ми вверх", "exEn": "C4–E4", "alias": "third"},
+  {"term": "Кварта", "topic": "интервалы", "cls": "1-2", "defRu": "Интервал в четыре ступени", "defEn": "An interval spanning four degrees", "exRu": "До–фа вверх", "exEn": "C4–F4", "alias": "fourth"},
+  {"term": "Квинта", "topic": "интервалы", "cls": "1-2", "defRu": "Интервал в пять ступеней", "defEn": "An interval spanning five degrees", "exRu": "До–соль вверх", "exEn": "C4–G4", "alias": "fifth"},
+  {"term": "Секста", "topic": "интервалы", "cls": "1-2", "defRu": "Интервал в шесть ступеней", "defEn": "An interval spanning six degrees", "exRu": "До–ля вверх", "exEn": "C4–A4", "alias": "sixth"},
+  {"term": "Септима", "topic": "интервалы", "cls": "1-2", "defRu": "Интервал в семь ступеней", "defEn": "An interval spanning seven degrees", "exRu": "До–си вверх", "exEn": "C4–B4", "alias": "seventh"},
+  {"term": "Октава", "topic": "интервалы", "cls": "1-2", "defRu": "Интервал в восемь ступеней", "defEn": "An interval spanning eight degrees", "exRu": "От до первой до до второй октавы", "exEn": "C4–C5", "alias": "octave ч.8"},
+  {"term": "Тритон", "topic": "интервалы", "cls": "3-4", "defRu": "Интервал в три целых тона", "defEn": "An interval of three whole tones", "exRu": "Фа–си вверх", "exEn": "F4–B4", "alias": "tritone ув.4 ум.5"},
+  {"term": "Консонанс", "topic": "интервалы", "cls": "3-4", "defRu": "Согласное, относительно устойчивое созвучие", "defEn": "A relatively stable, blended sonority", "exRu": "Чистая квинта до–соль", "exEn": "Perfect fifth C–G", "alias": "consonance"},
+  {"term": "Диссонанс", "topic": "интервалы", "cls": "3-4", "defRu": "Напряжённое созвучие", "defEn": "A tense sonority", "exRu": "Малая секунда ми–фа", "exEn": "Minor second E–F", "alias": "dissonance"},
+  {"term": "Обращение интервала", "topic": "интервалы", "cls": "3-4", "defRu": "Перенос нижнего звука на октаву вверх или верхнего вниз", "defEn": "Moving one note an octave past the other", "exRu": "До–ми превращается в ми–до", "exEn": "C4–E4 becomes E4–C5", "alias": "interval inversion"},
+  {"term": "Составной интервал", "topic": "интервалы", "cls": "5-6", "defRu": "Интервал шире октавы", "defEn": "An interval wider than an octave", "exRu": "Нона – октава и секунда", "exEn": "A ninth combines an octave and a second", "alias": "compound interval"},
+  {"term": "Характерные интервалы", "topic": "интервалы", "cls": "5-6", "defRu": "Увеличенные секунда и квинта, уменьшённые септима и кварта гармонических ладов", "defEn": "Augmented second and fifth, diminished seventh and fourth in harmonic modes", "exRu": "Фа–соль♯ в гармоническом ля миноре", "exEn": "F–G♯ in A harmonic minor", "alias": "characteristic intervals"},
+  {"term": "Лад", "topic": "лады", "cls": "1-2", "defRu": "Система связей между звуками с опорой на устойчивые ступени", "defEn": "A system of pitches related to stable degrees", "exRu": "Сравни мажор и минор", "exEn": "Compare major and minor", "alias": "mode"},
+  {"term": "Тональность", "topic": "лады", "cls": "1-2", "defRu": "Лад с определённой высотой тоники", "defEn": "A mode based on a specific tonic", "exRu": "Мажор с тоникой ре – ре мажор", "exEn": "Major with tonic D is D major", "alias": "key"},
+  {"term": "Гамма", "topic": "лады", "cls": "1-2", "defRu": "Звуки лада в поступенном движении вверх или вниз", "defEn": "Notes of a mode in ascending or descending order", "exRu": "Спой гамму до мажор вверх на октаву", "exEn": "Sing C major from C to C", "alias": "scale"},
+  {"term": "Тоника", "topic": "лады", "cls": "1-2", "defRu": "Главная устойчивая ступень лада, I ступень", "defEn": "The central stable degree of a key", "exRu": "В соль мажоре это соль", "exEn": "G in G major", "alias": "tonic"},
+  {"term": "Ступень", "topic": "лады", "cls": "1-2", "defRu": "Звук лада с определённым порядковым номером", "defEn": "A numbered position in a scale", "exRu": "Ми – III ступень до мажора", "exEn": "E is degree III in C major", "alias": "scale degree"},
+  {"term": "Мажор", "topic": "лады", "cls": "1-2", "defRu": "Лад с большой терцией от тоники к III ступени и мажорным тоническим трезвучием", "defEn": "A mode with a major tonic triad", "exRu": "До–ми–соль", "exEn": "C–E–G", "alias": "major"},
+  {"term": "Минор", "topic": "лады", "cls": "1-2", "defRu": "Лад с малой терцией от тоники к III ступени и минорным тоническим трезвучием", "defEn": "A mode with a minor tonic triad", "exRu": "Ля–до–ми", "exEn": "A–C–E", "alias": "minor"},
+  {"term": "Натуральный мажор", "topic": "лады", "cls": "1-2", "defRu": "Мажор со строением тон–тон–полутон–тон–тон–тон–полутон", "defEn": "Major scale with the pattern W W H W W W H", "exRu": "Белые клавиши от «до» до следующего «до»", "exEn": "White keys from C to C", "alias": "natural major"},
+  {"term": "Гармонический мажор", "topic": "лады", "cls": "5-6", "defRu": "Мажор с пониженной VI ступенью", "defEn": "Major with lowered degree VI", "exRu": "Ля♭ в до мажоре", "exEn": "A♭ in C major", "alias": "harmonic major"},
+  {"term": "Мелодический мажор", "topic": "лады", "cls": "7-8", "defRu": "Мажор с пониженными VI и VII ступенями, обычно при движении вниз", "defEn": "Major with lowered VI and VII, typically descending", "exRu": "До–си♭–ля♭–соль вниз", "exEn": "C–B♭–A♭–G descending", "alias": "melodic major"},
+  {"term": "Натуральный минор", "topic": "лады", "cls": "1-2", "defRu": "Минор со строением тон–полутон–тон–тон–полутон–тон–тон", "defEn": "Minor scale with the pattern W H W W H W W", "exRu": "Белые клавиши от ля до ля", "exEn": "White keys from A to A", "alias": "natural minor"},
+  {"term": "Гармонический минор", "topic": "лады", "cls": "3-4", "defRu": "Минор с повышенной VII ступенью", "defEn": "Minor with raised degree VII", "exRu": "Соль♯ в ля миноре", "exEn": "G♯ in A minor", "alias": "harmonic minor"},
+  {"term": "Мелодический минор", "topic": "лады", "cls": "3-4", "defRu": "В классике минор с повышенными VI и VII вверх и натуральными вниз", "defEn": "Classical minor with raised VI and VII ascending, natural descending", "exRu": "Ля минор вверх – ми, фа♯, соль♯, ля", "exEn": "A minor ascending – E F♯ G♯ A", "alias": "melodic minor"},
+  {"term": "Параллельные тональности", "topic": "лады", "cls": "1-2", "defRu": "Мажор и минор с одинаковыми ключевыми знаками", "defEn": "Major and minor sharing a key signature", "exRu": "Соль мажор и ми минор", "exEn": "G major and E minor", "alias": "relative keys"},
+  {"term": "Одноимённые тональности", "topic": "лады", "cls": "3-4", "defRu": "Мажор и минор с общей тоникой", "defEn": "Major and minor sharing a tonic", "exRu": "До мажор и до минор", "exEn": "C major and C minor", "alias": "parallel keys"},
+  {"term": "Хроматическая гамма", "topic": "лады", "cls": "3-4", "defRu": "Последовательность звуков по полутонам", "defEn": "A scale moving in semitones", "exRu": "До–до♯–ре–ре♯–ми", "exEn": "C–C♯–D–D♯–E", "alias": "chromatic scale"},
+  {"term": "Пентатоника", "topic": "лады", "cls": "3-4", "defRu": "Пятиступенный звукоряд в пределах октавы", "defEn": "A five-note scale within the octave", "exRu": "До–ре–ми–соль–ля", "exEn": "C D E G A", "alias": "pentatonic"},
+  {"term": "Диатоника", "topic": "лады", "cls": "5-6", "defRu": "Семиступенная система, звуки которой можно расположить цепью чистых квинт", "defEn": "A seven-note system formed by consecutive perfect fifths", "exRu": "Фа–до–соль–ре–ля–ми–си", "exEn": "F C G D A E B", "alias": "diatonic"},
+  {"term": "Квинтовый круг", "topic": "лады", "cls": "3-4", "defRu": "Расположение тональностей по чистым квинтам", "defEn": "An arrangement of keys by perfect fifths", "exRu": "До мажор → соль мажор → ре мажор", "exEn": "C major → G major → D major", "alias": "circle of fifths"},
+  {"term": "Модуляция", "topic": "лады", "cls": "5-6", "defRu": "Переход из одной тональности в другую", "defEn": "A change of key", "exRu": "Переход из до мажора в соль мажор с закреплением новой тоники", "exEn": "Move from C major to an established G major", "alias": "modulation"},
+  {"term": "Гармония", "topic": "гармония", "cls": "3-4", "defRu": "Созвучия и связи между ними в музыке", "defEn": "Sonorities and how they relate in music", "exRu": "Подбери аккорды к мелодии", "exEn": "Harmonize a melody", "alias": "harmony"},
+  {"term": "Аккорд", "topic": "гармония", "cls": "1-2", "defRu": "Созвучие из трёх и более звуков, образующих единое целое", "defEn": "Three or more pitches forming a harmonic unit", "exRu": "Сыграй до, ми и соль вместе", "exEn": "Play C E G together", "alias": "chord"},
+  {"term": "Трезвучие", "topic": "гармония", "cls": "1-2", "defRu": "Аккорд из трёх звуков, которые можно расположить по терциям", "defEn": "Three pitches that can be stacked in thirds", "exRu": "Ре–фа–ля", "exEn": "D F A", "alias": "triad"},
+  {"term": "Мажорное трезвучие", "topic": "гармония", "cls": "1-2", "defRu": "В основном виде большая терция и сверху малая", "defEn": "A major third with a minor third above", "exRu": "До–ми–соль", "exEn": "C E G", "alias": "major triad Б53"},
+  {"term": "Минорное трезвучие", "topic": "гармония", "cls": "1-2", "defRu": "В основном виде малая терция и сверху большая", "defEn": "A minor third with a major third above", "exRu": "Ля–до–ми", "exEn": "A C E", "alias": "minor triad М53"},
+  {"term": "Увеличенное трезвучие", "topic": "гармония", "cls": "3-4", "defRu": "В основном виде две большие терции", "defEn": "Two stacked major thirds", "exRu": "До–ми–соль♯", "exEn": "C E G♯", "alias": "augmented triad ув53"},
+  {"term": "Уменьшённое трезвучие", "topic": "гармония", "cls": "3-4", "defRu": "В основном виде две малые терции", "defEn": "Two stacked minor thirds", "exRu": "Си–ре–фа", "exEn": "B D F", "alias": "diminished triad ум53"},
+  {"term": "Секстаккорд", "topic": "гармония", "cls": "3-4", "defRu": "Первое обращение трезвучия с терцовым тоном в басу", "defEn": "First inversion of a triad with its third in the bass", "exRu": "Ми–соль–до", "exEn": "E G C", "alias": "first inversion triad"},
+  {"term": "Квартсекстаккорд", "topic": "гармония", "cls": "3-4", "defRu": "Второе обращение трезвучия с квинтовым тоном в басу", "defEn": "Second inversion of a triad with its fifth in the bass", "exRu": "Соль–до–ми", "exEn": "G C E", "alias": "second inversion triad"},
+  {"term": "Септаккорд", "topic": "гармония", "cls": "3-4", "defRu": "Аккорд из четырёх звуков, расположенных или располагаемых по терциям", "defEn": "Four pitches that can be stacked in thirds", "exRu": "Ре–фа–ля–до", "exEn": "D F A C", "alias": "seventh chord"},
+  {"term": "Доминантсептаккорд", "topic": "гармония", "cls": "3-4", "defRu": "Септаккорд на V ступени мажора или гармонического минора", "defEn": "Seventh chord on V in major or harmonic minor", "exRu": "Соль–си–ре–фа в до мажоре", "exEn": "G B D F in C major", "alias": "dominant seventh D7 Д7"},
+  {"term": "Вводный септаккорд", "topic": "гармония", "cls": "5-6", "defRu": "Септаккорд на вводном тоне VII ступени", "defEn": "Seventh chord on the leading tone", "exRu": "Си–ре–фа–ля в до мажоре", "exEn": "B D F A in C major", "alias": "leading tone seventh VII7"},
+  {"term": "Нонаккорд", "topic": "гармония", "cls": "7-8", "defRu": "Аккорд из пяти звуков, располагаемых по терциям в пределах ноны", "defEn": "Five pitches stackable in thirds spanning a ninth", "exRu": "Соль–си–ре–фа–ля", "exEn": "G B D F A", "alias": "ninth chord"},
+  {"term": "Доминанта", "topic": "гармония", "cls": "1-2", "defRu": "V ступень лада, также функция тяготения к тонике", "defEn": "Degree V or its tonic-directed function", "exRu": "Соль в до мажоре", "exEn": "G in C major", "alias": "dominant"},
+  {"term": "Субдоминанта", "topic": "гармония", "cls": "1-2", "defRu": "IV ступень лада и связанная с ней функция", "defEn": "Degree IV and its associated function", "exRu": "Фа в до мажоре", "exEn": "F in C major", "alias": "subdominant"},
+  {"term": "Гармоническая функция", "topic": "гармония", "cls": "5-6", "defRu": "Роль аккорда в тональности", "defEn": "The role of a chord within a key", "exRu": "T → S → D → T", "exEn": "T → S → D → T", "alias": "harmonic function"},
+  {"term": "Разрешение", "topic": "гармония", "cls": "3-4", "defRu": "Переход неустойчивого созвучия или звука в более устойчивое", "defEn": "Movement from tension to greater stability", "exRu": "Си переходит в до в до мажоре", "exEn": "B moves to C in C major", "alias": "resolution"},
+  {"term": "Обращение аккорда", "topic": "гармония", "cls": "3-4", "defRu": "Вид аккорда с неосновным тоном в басу", "defEn": "A chord with a non-root member in the bass", "exRu": "До–ми–соль → ми–соль–до", "exEn": "C E G → E G C", "alias": "chord inversion"},
+  {"term": "Каданс", "topic": "гармония", "cls": "3-4", "defRu": "Оборот, завершающий музыкальное построение", "defEn": "A gesture closing a musical unit", "exRu": "Заверши фразу оборотом D–T", "exEn": "End a phrase with V–I", "alias": "cadence каденция"},
+  {"term": "Совершенный каданс", "topic": "гармония", "cls": "7-8", "defRu": "Полный каданс с основными видами аккордов и тоникой на сильной доле с I ступенью в мелодии", "defEn": "A full close with root-position chords and tonic in the top voice on a strong beat", "exRu": "V–I с ходом си–до в верхнем голосе на сильную долю", "exEn": "Root-position V–I with B–C on top landing on beat one", "alias": "perfect cadence"},
+  {"term": "Несовершенный каданс", "topic": "гармония", "cls": "7-8", "defRu": "Полный каданс, в котором не выполнено хотя бы одно условие совершенного", "defEn": "A full close lacking at least one condition of a perfect close", "exRu": "V–I с III ступенью в верхнем голосе на тонике", "exEn": "V–I ending with degree III on top", "alias": "imperfect authentic cadence"},
+  {"term": "Плагальный оборот", "topic": "гармония", "cls": "5-6", "defRu": "Последование субдоминанты и тоники", "defEn": "A subdominant to tonic progression", "exRu": "IV → I", "exEn": "IV → I", "alias": "plagal progression"},
+  {"term": "Автентический оборот", "topic": "гармония", "cls": "5-6", "defRu": "Последование доминанты и тоники", "defEn": "A dominant to tonic progression", "exRu": "V → I", "exEn": "V → I", "alias": "authentic progression"},
+  {"term": "Голосоведение", "topic": "гармония", "cls": "5-6", "defRu": "Движение отдельных голосов при смене созвучий", "defEn": "How individual parts move between chords", "exRu": "Оставь общий звук в том же голосе", "exEn": "Keep a common tone in the same part", "alias": "voice leading"},
+  {"term": "Органный пункт", "topic": "гармония", "cls": "7-8", "defRu": "Долго выдерживаемый или повторяемый тон при смене гармоний", "defEn": "A sustained or repeated pitch under changing harmonies", "exRu": "Удерживай бас соль при смене аккордов", "exEn": "Hold bass G while chords change", "alias": "pedal point"},
+  {"term": "Мотив", "topic": "форма", "cls": "1-2", "defRu": "Короткий узнаваемый музыкальный оборот", "defEn": "A short recognizable musical idea", "exRu": "Повтори начальные четыре звука темы", "exEn": "Repeat the opening four notes of the theme", "alias": "motif"},
+  {"term": "Фраза", "topic": "форма", "cls": "1-2", "defRu": "Относительно цельный отрезок музыкальной речи", "defEn": "A coherent span of musical speech", "exRu": "Возьми дыхание на границе фраз", "exEn": "Breathe between phrases", "alias": "phrase"},
+  {"term": "Предложение", "topic": "форма", "cls": "3-4", "defRu": "Часть периода с кадансовым завершением", "defEn": "A division of a period ending in a cadence", "exRu": "Первое предложение закончилось на доминанте", "exEn": "The antecedent ends on the dominant", "alias": "phrase group"},
+  {"term": "Период", "topic": "форма", "cls": "3-4", "defRu": "Форма изложения законченной музыкальной мысли, часто из двух предложений", "defEn": "A complete musical thought often comprising antecedent and consequent", "exRu": "Два предложения по четыре такта", "exEn": "Two four-bar phrases", "alias": "period"},
+  {"term": "Музыкальная тема", "topic": "форма", "cls": "1-2", "defRu": "Музыкальная мысль, лежащая в основе развития произведения", "defEn": "A musical idea developed in a piece", "exRu": "Узнай тему после изменения ритма", "exEn": "Recognize the theme in a new rhythm", "alias": "theme"},
+  {"term": "Простая двухчастная форма", "topic": "форма", "cls": "3-4", "defRu": "Две части, каждая обычно в форме периода", "defEn": "Two sections, typically a period each", "exRu": "A B", "exEn": "A B", "alias": "binary form"},
+  {"term": "Простая трёхчастная форма", "topic": "форма", "cls": "3-4", "defRu": "Три части с возвращением начального материала после середины, первая часть обычно период", "defEn": "A return after a middle section, usually with a period as the opening section", "exRu": "A B A", "exEn": "A B A", "alias": "ternary form"},
+  {"term": "Сложная трёхчастная форма", "topic": "форма", "cls": "5-6", "defRu": "Трёхчастная форма, где первая часть сама имеет простую двухчастную или трёхчастную форму", "defEn": "A ternary design with a binary or ternary first section", "exRu": "Менуэт – трио – менуэт", "exEn": "Minuet – trio – minuet", "alias": "compound ternary form"},
+  {"term": "Сонатная форма", "topic": "форма", "cls": "5-6", "defRu": "Форма с экспозицией и репризой тематических разделов, обычно с разработкой между ними", "defEn": "An exposition and recapitulation of thematic groups, usually separated by development", "exRu": "Экспозиция – разработка – реприза", "exEn": "Exposition – development – recapitulation", "alias": "sonata form"},
+  {"term": "Вступление", "topic": "форма", "cls": "1-2", "defRu": "Начальный раздел, подготавливающий основное изложение", "defEn": "An opening passage preparing the main music", "exRu": "Перед песней звучат четыре такта фортепиано", "exEn": "Four piano bars precede the song", "alias": "introduction"},
+  {"term": "Эпизод", "topic": "форма", "cls": "3-4", "defRu": "Относительно самостоятельный раздел между возвращениями основной темы", "defEn": "A contrasting section between returns of a main theme", "exRu": "В рондо ABACA эпизоды B и C", "exEn": "B and C in ABACA", "alias": "episode"},
+  {"term": "Рефрен", "topic": "форма", "cls": "3-4", "defRu": "Возвращающаяся основная тема рондо или припев", "defEn": "A recurring rondo theme or refrain", "exRu": "В рондо ABACA рефрен A", "exEn": "A in ABACA", "alias": "refrain"},
+  {"term": "Связующая партия", "topic": "форма", "cls": "7-8", "defRu": "Раздел сонатной формы между главной и побочной партиями", "defEn": "A transition between primary and secondary groups", "exRu": "Переход из основной тональности в доминантовую", "exEn": "A transition to the dominant key", "alias": "transition"},
+  {"term": "Главная партия", "topic": "форма", "cls": "5-6", "defRu": "Первый основной тематический раздел сонатной экспозиции", "defEn": "The primary thematic group in a sonata exposition", "exRu": "Начало экспозиции в до мажоре", "exEn": "Opening group in C major", "alias": "primary theme group"},
+  {"term": "Побочная партия", "topic": "форма", "cls": "5-6", "defRu": "Второй основной тематический раздел экспозиции, обычно в другой тональности", "defEn": "The secondary thematic group, usually in another key in the exposition", "exRu": "После до мажора тема звучит в соль мажоре", "exEn": "A secondary group in G after C major", "alias": "secondary theme group"},
+  {"term": "Полифония", "topic": "форма", "cls": "3-4", "defRu": "Многоголосие с самостоятельными мелодическими линиями", "defEn": "A texture of independent melodic lines", "exRu": "Спой один голос двухголосной инвенции", "exEn": "Sing one line of a two-part invention", "alias": "polyphony"},
+  {"term": "Гомофония", "topic": "форма", "cls": "3-4", "defRu": "Многоголосие с ведущей мелодией и сопровождением", "defEn": "A leading melody with subordinate accompaniment", "exRu": "Песня под аккорды гитары", "exEn": "A song over guitar chords", "alias": "homophony"},
+  {"term": "Имитация", "topic": "форма", "cls": "3-4", "defRu": "Повтор мелодического оборота другим голосом", "defEn": "A musical figure repeated in another part", "exRu": "Бас повторяет мотив сопрано", "exEn": "The bass echoes the soprano motif", "alias": "imitation"},
+  {"term": "Канон", "topic": "форма", "cls": "3-4", "defRu": "Строгая имитация с последовательным вступлением голосов", "defEn": "Strict imitation with staggered entries", "exRu": "Второй голос повторяет мелодию через такт", "exEn": "The second voice enters one bar later", "alias": "canon"},
+  {"term": "Контрапункт", "topic": "форма", "cls": "7-8", "defRu": "Искусство сочетания самостоятельных мелодий", "defEn": "The art of combining independent melodies", "exRu": "Сочини вторую мелодию к первой", "exEn": "Write a second melody against the first", "alias": "counterpoint"},
+  {"term": "Симфония", "topic": "жанры", "cls": "3-4", "defRu": "Крупное оркестровое произведение, обычно из нескольких частей", "defEn": "A large orchestral work, usually in several movements", "exRu": "Пятая симфония Бетховена", "exEn": "Beethoven’s Fifth Symphony", "alias": "symphony"},
+  {"term": "Концерт", "topic": "жанры", "cls": "3-4", "defRu": "Произведение для солиста или нескольких солистов с оркестром", "defEn": "A work for one or more soloists with orchestra", "exRu": "Первый фортепианный концерт Чайковского", "exEn": "Tchaikovsky’s Piano Concerto No. 1", "alias": "concerto"},
+  {"term": "Сюита", "topic": "жанры", "cls": "3-4", "defRu": "Цикл контрастных пьес, объединённых общим замыслом", "defEn": "Contrasting pieces united in a cycle", "exRu": "«Карнавал животных» Сен-Санса", "exEn": "Saint-Saëns’ Carnival of the Animals", "alias": "suite"},
+  {"term": "Увертюра", "topic": "жанры", "cls": "3-4", "defRu": "Оркестровое вступление к спектаклю или самостоятельная концертная пьеса", "defEn": "An orchestral opener or independent concert piece", "exRu": "Увертюра к опере «Руслан и Людмила»", "exEn": "Overture to Ruslan and Lyudmila", "alias": "overture"},
+  {"term": "Этюд", "topic": "жанры", "cls": "1-2", "defRu": "Пьеса для развития определённого технического навыка", "defEn": "A piece developing a technical skill", "exRu": "Этюд на арпеджио", "exEn": "An arpeggio study", "alias": "étude study"},
+  {"term": "Ноктюрн", "topic": "жанры", "cls": "3-4", "defRu": "Лирическая пьеса, связанная с образами ночи", "defEn": "A lyrical piece evoking night", "exRu": "Ноктюрн Шопена ми-бемоль мажор, соч. 9 № 2", "exEn": "Chopin’s Nocturne Op. 9 No. 2", "alias": "nocturne"},
+  {"term": "Баллада", "topic": "жанры", "cls": "5-6", "defRu": "Повествовательное вокальное или инструментальное произведение", "defEn": "A narrative vocal or instrumental work", "exRu": "Первая баллада Шопена", "exEn": "Chopin’s First Ballade", "alias": "ballad"},
+  {"term": "Сонатина", "topic": "жанры", "cls": "1-2", "defRu": "Небольшая соната, часто учебная", "defEn": "A short sonata, often for students", "exRu": "Сонатина Клементи до мажор, соч. 36 № 1", "exEn": "Clementi’s Sonatina Op. 36 No. 1", "alias": "sonatina"},
+  {"term": "Фантазия", "topic": "жанры", "cls": "3-4", "defRu": "Пьеса свободного, часто импровизационного строения", "defEn": "A freely structured, often improvisatory work", "exRu": "Фантазия ре минор Моцарта K. 397", "exEn": "Mozart’s Fantasia in D minor K. 397", "alias": "fantasia"},
+  {"term": "Рапсодия", "topic": "жанры", "cls": "5-6", "defRu": "Свободная композиция из контрастных разделов, часто на народные темы", "defEn": "A free work in contrasting sections often using folk themes", "exRu": "Вторая венгерская рапсодия Листа", "exEn": "Liszt’s Hungarian Rhapsody No. 2", "alias": "rhapsody"},
+  {"term": "Токката", "topic": "жанры", "cls": "5-6", "defRu": "Виртуозная инструментальная пьеса с активным движением", "defEn": "A virtuoso instrumental piece with active motion", "exRu": "Токката Прокофьева ре минор", "exEn": "Prokofiev’s Toccata in D minor", "alias": "toccata"},
+  {"term": "Вальс", "topic": "жанры", "cls": "1-2", "defRu": "Плавный парный танец в трёхдольном метре", "defEn": "A flowing couple dance in triple meter", "exRu": "«Вальс цветов» Чайковского", "exEn": "Tchaikovsky’s Waltz of the Flowers", "alias": "waltz"},
+  {"term": "Полька", "topic": "жанры", "cls": "1-2", "defRu": "Быстрый чешский танец в двухдольном размере", "defEn": "A lively Czech dance in duple meter", "exRu": "Полька из «Детского альбома» Чайковского", "exEn": "Polka from Tchaikovsky’s Album for the Young", "alias": "polka"},
+  {"term": "Мазурка", "topic": "жанры", "cls": "3-4", "defRu": "Польский трёхдольный танец с акцентами на второй или третьей доле", "defEn": "A Polish triple dance often stressing beat two or three", "exRu": "Мазурка из «Детского альбома» Чайковского", "exEn": "Mazurka from Tchaikovsky’s Album for the Young", "alias": "mazurka"},
+  {"term": "Полонез", "topic": "жанры", "cls": "3-4", "defRu": "Торжественный польский танец-шествие в трёхдольном метре", "defEn": "A stately Polish processional dance in triple meter", "exRu": "Полонез из «Евгения Онегина»", "exEn": "Polonaise from Eugene Onegin", "alias": "polonaise"},
+  {"term": "Менуэт", "topic": "жанры", "cls": "1-2", "defRu": "Старинный французский придворный танец в трёхдольном метре", "defEn": "An old French court dance in triple meter", "exRu": "Менуэт из «Маленькой ночной серенады» Моцарта", "exEn": "Minuet from Mozart’s Eine kleine Nachtmusik", "alias": "minuet"},
+  {"term": "Марш", "topic": "жанры", "cls": "1-2", "defRu": "Музыка с чётким ритмом шага", "defEn": "Music with a distinct walking rhythm", "exRu": "«Марш деревянных солдатиков» Чайковского", "exEn": "Tchaikovsky’s March of the Wooden Soldiers", "alias": "march"},
+  {"term": "Романс", "topic": "жанры", "cls": "3-4", "defRu": "Камерное вокальное произведение на поэтический текст с сопровождением", "defEn": "A chamber song setting poetry with accompaniment", "exRu": "«Я помню чудное мгновенье» Глинки", "exEn": "Glinka’s I Remember a Wonderful Moment", "alias": "art song"},
+  {"term": "Опера", "topic": "жанры", "cls": "1-2", "defRu": "Сценическое произведение, где действие раскрывается прежде всего через пение", "defEn": "A stage work led by sung drama", "exRu": "«Снегурочка» Римского-Корсакова", "exEn": "Rimsky-Korsakov’s The Snow Maiden", "alias": "opera"},
+  {"term": "Балет", "topic": "жанры", "cls": "1-2", "defRu": "Спектакль, в котором действие раскрывается через танец и музыку", "defEn": "A stage work told through dance and music", "exRu": "«Щелкунчик» Чайковского", "exEn": "Tchaikovsky’s The Nutcracker", "alias": "ballet"},
+  {"term": "Мелизм", "topic": "украшения", "cls": "3-4", "defRu": "Мелодическое украшение основного звука", "defEn": "An ornament embellishing a main note", "exRu": "Трель над длинной нотой", "exEn": "A trill on a long note", "alias": "ornament"},
+  {"term": "Мордент", "topic": "украшения", "cls": "5-6", "defRu": "Здесь неперечёркнутый знак означает быстрый переход к верхней соседней ступени и обратно", "defEn": "Here the plain sign indicates a quick upper neighbor and return", "exRu": "До–ре–до", "exEn": "C D C", "alias": "mordent"},
+  {"term": "Обратный мордент", "topic": "украшения", "cls": "5-6", "defRu": "В принятой здесь записи перечёркнутый знак – основной звук, нижний соседний и возврат", "defEn": "Here a crossed sign indicates the lower neighbor and return", "exRu": "До–си–до", "exEn": "C B C", "alias": "lower mordent"},
+  {"term": "Группетто", "topic": "украшения", "cls": "5-6", "defRu": "Оборот вокруг основной ноты, начиная с верхней соседней", "defEn": "A turn beginning on the upper neighbor", "exRu": "Ре–до–си–до", "exEn": "D C B C", "alias": "turn"},
+  {"term": "Обратное группетто", "topic": "украшения", "cls": "5-6", "defRu": "Оборот вокруг основной ноты, начиная с нижней соседней", "defEn": "A turn beginning on the lower neighbor", "exRu": "Си–до–ре–до", "exEn": "B C D C", "alias": "inverted turn"},
+  {"term": "Длинный форшлаг", "topic": "украшения", "cls": "5-6", "defRu": "Мелкая нота, занимающая заметную часть длительности основной", "defEn": "A grace note taking a substantial part of the main note’s value", "exRu": "Раздели четверть между форшлагом и основной нотой на две восьмые", "exEn": "Share a quarter between two eighths", "alias": "appoggiatura"},
+  {"term": "Короткий форшлаг", "topic": "украшения", "cls": "3-4", "defRu": "Быстрое украшение перед основной нотой, обычно с перечёркнутым штилем", "defEn": "A brief grace note usually written with a slash", "exRu": "Быстро перейди с ре на основную до", "exEn": "Flick from D to the main C", "alias": "acciaccatura"},
+  {"term": "Мелодия", "topic": "основы", "cls": "1-2", "defRu": "Одноголосная последовательность звуков, выражающая музыкальную мысль", "defEn": "A single line expressing a musical idea", "exRu": "Напой песню без сопровождения", "exEn": "Hum a song without accompaniment", "alias": "melody"},
+  {"term": "Фактура", "topic": "основы", "cls": "3-4", "defRu": "Способ организации голосов и слоёв музыкальной ткани", "defEn": "How voices and layers are organized", "exRu": "Сравни аккорды и мелодию с перебором", "exEn": "Compare block chords with a tune over broken chords", "alias": "texture"},
+  {"term": "Тембр", "topic": "основы", "cls": "1-2", "defRu": "Окраска звука, отличающая один голос или инструмент от другого", "defEn": "Tone color distinguishing voices or instruments", "exRu": "Сравни одну ноту на флейте и домре", "exEn": "Compare one note on flute and domra", "alias": "timbre"},
+  {"term": "Диапазон", "topic": "основы", "cls": "1-2", "defRu": "Расстояние от самого низкого до самого высокого доступного звука", "defEn": "The span from lowest to highest available pitch", "exRu": "Найди крайние звуки песни", "exEn": "Find the lowest and highest notes of the song", "alias": "range"},
+  {"term": "Тесситура", "topic": "основы", "cls": "5-6", "defRu": "Высотная область, в которой преимущественно звучит партия", "defEn": "The pitch region where most of a part lies", "exRu": "Большая часть мелодии звучит вверху диапазона", "exEn": "Most of the tune lies high in the range", "alias": "tessitura"},
+  {"term": "Интонация", "topic": "основы", "cls": "1-2", "defRu": "Выразительный звуковой оборот, а в исполнении также точность высоты", "defEn": "An expressive pitch gesture or accuracy of tuning", "exRu": "Проверь чистоту спетой квинты", "exEn": "Check the tuning of a sung fifth", "alias": "intonation"},
+  {"term": "Фразировка", "topic": "основы", "cls": "1-2", "defRu": "Осмысленное членение и выразительное ведение музыкальных фраз", "defEn": "Shaping and grouping musical phrases", "exRu": "Наметь места дыхания в мелодии", "exEn": "Mark breaths in the melody", "alias": "phrasing"},
+  {"term": "Кульминация", "topic": "основы", "cls": "3-4", "defRu": "Момент наибольшего напряжения в развитии музыки", "defEn": "The point of greatest musical intensity", "exRu": "Найди вершину фразы", "exEn": "Find the peak of the phrase", "alias": "climax"},
+  {"term": "Агогика", "topic": "основы", "cls": "5-6", "defRu": "Малые выразительные отклонения от основного темпа", "defEn": "Small expressive deviations from the main tempo", "exRu": "Чуть задержи вершину фразы", "exEn": "Linger slightly at the phrase peak", "alias": "agogics"},
+  {"term": "Аппликатура", "topic": "основы", "cls": "1-2", "defRu": "Выбор пальцев для исполнения нот и его обозначение", "defEn": "Finger choices for notes and their notation", "exRu": "Подпиши номера пальцев над нотами", "exEn": "Write finger numbers above the notes", "alias": "fingering"},
 ];
 
 // ── STATE ─────────────────────────────────────────────────────
@@ -859,13 +1152,23 @@ loadFavTerms();
 function t(key) { return UI[lang][key]; }
 function save() { localStorage.setItem('mvpro3', JSON.stringify(progress)); }
 
+// Keep term names stable for progress, favorites and homework.
+function searchKey(value) {
+  return value.toLowerCase().replace(/ё/g,'е').normalize('NFD')
+    .replace(/[\u0300-\u0308.’'()\-]/g,'').trim().replace(/\s+/g,' ');
+}
+const indexByTerm = new Map(TERMS.map(card => {
+  const keys = [card.term,card.reading,card.alias,...(card.term.match(/^[a-z]+(?= \()/g)||[]),...(card.term.match(/\(([^)]+)\)/g)||[])].filter(Boolean).map(searchKey);
+  return [card.term, {keys, body:searchKey([card.defRu,card.defEn].join(' '))}];
+}));
 function filtered() {
-  const q = searchQuery.trim().toLowerCase();
+  const q = searchKey(searchQuery);
   return TERMS.filter(x =>
     (filterTopic === 'all' || x.topic === filterTopic) &&
     (filterCls === 'all' || x.cls === filterCls) &&
     (!favOnly || isFavTerm(x.term)) &&
-    (!q || x.term.toLowerCase().includes(q) || def(x).toLowerCase().includes(q))
+    (!q || indexByTerm.get(x.term).keys.some(k=>k.includes(q)) ||
+      (q.length > 2 && indexByTerm.get(x.term).body.includes(q)))
   );
 }
 function shuffle(a) {
@@ -889,11 +1192,24 @@ function applyUI() {
   document.getElementById('fl2').textContent = t('clsLabel');
   document.getElementById('progTitle').textContent = t('progTitle');
   document.getElementById('ft_all').textContent = t('topicAll');
-  document.getElementById('ft_t').textContent = t('topics').темп;
-  document.getElementById('ft_d').textContent = t('topics').динамика;
-  document.getElementById('ft_h').textContent = t('topics').характер;
-  document.getElementById('ft_f').textContent = t('topics').форма;
-  document.getElementById('ft_n').textContent = t('topics').нотация;
+  const row = document.getElementById('ft_all').parentElement;
+  const select = document.getElementById('amTopic');
+  if (select.options.length === 1) {
+    for (const topic of Object.keys(UI.ru.topics)) {
+      const button = document.createElement('button');
+      button.className = 'fbtn';
+      button.dataset.topic = topic;
+      button.onclick = () => setTopic(topic);
+      row.appendChild(button);
+      select.add(new Option(topic, topic));
+    }
+  }
+  row.querySelectorAll('[data-topic]').forEach(button => {
+    const topic = button.dataset.topic;
+    if(topic !== 'all') button.textContent = topicLabel(topic);
+  });
+  for (const opt of select.options) opt.textContent = opt.value === 'all' ? t('topicAll') : topicLabel(opt.value);
+  for (const opt of document.getElementById('amCls').options) opt.textContent = opt.value === 'all' ? t('clsAll') : clsLabel(opt.value);
   document.getElementById('fc_all').textContent = t('clsAll');
   document.getElementById('fc_12').textContent = clsLabel('1-2');
   document.getElementById('fc_34').textContent = clsLabel('3-4');
@@ -1013,7 +1329,9 @@ function initReview() {
 }
 
 function renderProgress() {
-  const topics = ['темп','динамика','характер','форма','нотация'];
+  const topics = Object.keys(UI.ru.topics);
+  const knownTotal = TERMS.filter(card => progress[card.term]==='known').length;
+  document.getElementById('progTitle').textContent = t('progTitle')+' · '+knownTotal+' / '+TERMS.length;
   document.getElementById('progressRow').innerHTML = topics.map(tp => {
     const all = TERMS.filter(x=>x.topic===tp);
     const known = all.filter(x=>progress[x.term]==='known').length;
@@ -1036,7 +1354,18 @@ function showFeedback(text, ok) {
 let deck=[], cardIdx=0, flipped=false;
 
 function initCards() {
-  deck=shuffle(filtered()); cardIdx=0; flipped=false; showCard();
+  deck=filtered();
+  const q=searchKey(searchQuery);
+  if(q) {
+    const rank = card => {
+      const keys=indexByTerm.get(card.term).keys;
+      if(keys.includes(q)) return 0;
+      if(keys.some(k=>k.startsWith(q))) return 1;
+      return keys.some(k=>k.includes(q)) ? 2 : 3;
+    };
+    deck.sort((a,b)=>rank(a)-rank(b));
+  } else deck=shuffle(deck);
+  cardIdx=0; flipped=false; showCard();
 }
 
 function showCard() {
@@ -1074,6 +1403,7 @@ function showCard() {
             ${boxBadge}
           </div>
           <div class="card-term">${c.term}</div>
+          ${c.reading && lang==='ru' ? '<div class="card-reading">'+c.reading+'</div>' : ''}
           <div class="card-hint">${t('flipHint')}</div>
         </div>
         <div class="card-face card-back">
@@ -1133,7 +1463,7 @@ let qDeck=[], qIdx=0, qScore=0, qAnswered=false, quizFinished=false;
 function initQuiz() {
   const f=filtered();
   quizFinished=false;
-  if(f.length<4){document.getElementById('mainContent').innerHTML=`<div class="empty-state">${t('emptyQuiz')}</div>`;return;}
+  if(!f.length){document.getElementById('mainContent').innerHTML=`<div class="empty-state">${t('emptyQuiz')}</div>`;return;}
   qDeck=shuffle(f); qIdx=0; qScore=0; showQ();
 }
 
@@ -1547,7 +1877,7 @@ window.renderQR=function(text,canvas){
 })();
 
 // ── Assignment helpers ──────────────────────────────────────────
-const TOPIC_LIST=['all','темп','динамика','характер','форма','нотация'];
+const TOPIC_LIST=['all', ...Object.keys(UI.ru.topics)];
 const CLS_LIST=['all','1-2','3-4','5-6','7-8'];
 let activeAssignment=null;
 let teacherResultInfo=null;
@@ -1590,6 +1920,11 @@ function renderQRSafe(link, canvasEl, errEl){
 }
 function generateAssignLink(){
   const tp=document.getElementById('amTopic').value, cls=document.getElementById('amCls').value;
+  if(!TERMS.some(x=>(tp==='all'||x.topic===tp)&&(cls==='all'||x.cls===cls))){
+    document.getElementById('amResultBlock').style.display='none';
+    alert(t('emptyQuiz'));
+    return;
+  }
   const link=buildAssignLink(tp,cls);
   document.getElementById('amLinkInput').value=link;
   document.getElementById('amResultBlock').style.display='block';
@@ -1780,14 +2115,14 @@ function printResult(){ window.print(); }
     const k = mode;
     if(k !== 'quiz' && k !== 'match') return;
     const f = filtered();
-    if(f.length < (k==='quiz' ? 4 : 2)){ MHW.toast(L()==='en' ? 'Too few terms for this exercise' : 'Для упражнения слишком мало терминов'); return; }
+    if(f.length < (k==='quiz' ? 1 : 2)){ MHW.toast(L()==='en' ? 'Too few terms for this exercise' : 'Для упражнения слишком мало терминов'); return; }
     const g = await MHW.askGoal({
       title: k==='quiz' ? (L()==='en' ? 'How many terms to answer?' : 'На сколько терминов ответить?')
                         : (L()==='en' ? 'How many pairs to match?' : 'Сколько пар найти?'),
       text: f.length <= MAX_LIST
         ? (L()==='en' ? 'Only the ' + f.length + ' terms selected now will be used.' : 'В задание попадут только ' + f.length + ' терминов, отобранных сейчас (фильтры, поиск, избранное).')
         : (L()==='en' ? 'The exercise keeps the topic and grade filters.' : 'Упражнение запомнит тему и класс.'),
-      options: k==='quiz' ? [10, 20, 30] : [6, 12, 18, 24]
+      options: k==='quiz' ? [...new Set([10,20,30].map(n=>Math.min(n,f.length)))] : [6, 12, 18, 24]
     });
     if(!g) return;
     MHW.addFromModule(Object.assign({ m: MOD, g }, cfg(true)), '../index.html');
@@ -1840,7 +2175,7 @@ function printResult(){ window.print(); }
   } else {
     pool = TERMS.filter(x => (!p.tp || p.tp==='all' || x.topic===p.tp) && (!p.cl || p.cl==='all' || x.cls===p.cl));
   }
-  if(pool.length < (k==='quiz' ? 4 : 2)) pool = TERMS.slice();
+  // Never silently substitute unrelated terms for a small assignment.
   window.filtered = () => pool.slice();
   switchMode(k);
   MHW.lock(['.tabs', '.search-box', '#filterPanelTopic', '#filterPanelCls', '#filterToggle', '#progressSection',
