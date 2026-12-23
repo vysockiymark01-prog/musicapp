@@ -29,7 +29,7 @@ html,body{overscroll-behavior-y:contain;}
   --shadow:0 1px 4px rgba(0,0,0,.07);
 }
 [data-theme="dark"]{
-  --bg:#0f172a;--card:#1e293b;--text:#f1f5f9;--muted:#64748b;
+  --bg:#0f172a;--card:#1e293b;--text:#f1f5f9;--muted:#b6c5d9;
   --border:#334155;--sl100:#334155;--sl200:#475569;
 }
 *{margin:0;padding:0;box-sizing:border-box;}
@@ -864,7 +864,27 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')hideModal();});
 
 /* ─── MAIN TABS ──────────────────────────────────────── */
 let activeMainTab='styles';
+let exerciseTimer,previewTimer,patternTimer;
+function afterExercise(fn,delay){
+  clearTimeout(exerciseTimer);
+  exerciseTimer=setTimeout(fn,delay);
+}
+function cancelExercise(){
+  clearTimeout(exerciseTimer);
+  clearTimeout(previewTimer);
+  clearTimeout(patternTimer);
+  stopAll();
+  if(activeEx==='quiz' && quizAnswered && quizIdx<quizOrder.length){
+    quizIdx++;
+    quizShuffled=null;
+    quizAnswered=false;
+  }
+}
 function showMainTab(tab){
+  if(activeMainTab!==tab && activeMainTab==='exercises'){
+    cancelExercise();
+    buildEx=chainsEx=earEx=styleIdEx=notationEx=null;
+  }
   activeMainTab=tab;
   document.getElementById('stylesSection').style.display=tab==='styles'?'':'none';
   document.getElementById('exercisesSection').style.display=tab==='exercises'?'':'none';
@@ -1097,6 +1117,7 @@ function renderExTabs(){
 
 function switchEx(id){
   if(id===activeEx){renderExContent();return;}
+  cancelExercise();
   activeEx=id;
   renderExTabs();
   // reset state for new exercise type
@@ -1199,8 +1220,8 @@ function checkBuild(){
   answerFeedback(ok,exCardEl());
   renderBuild();
   if(window.BLITZ&&BLITZ.on('jazz')){} // на время — следующий вопрос даёт blitz.js
-  else if(ok)setTimeout(genBuild,1300);
-  else setTimeout(()=>{buildChecked=false;buildSel=[];renderBuild();},1600);
+  else if(ok)afterExercise(genBuild,1300);
+  else afterExercise(()=>{buildChecked=false;buildSel=[];renderBuild();},1600);
 }
 
 function renderBuild(){
@@ -1286,8 +1307,8 @@ function checkChains(){
   answerFeedback(ok,exCardEl());
   renderChains();
   if(window.BLITZ&&BLITZ.on('jazz')){} // на время — следующий вопрос даёт blitz.js
-  else if(ok)setTimeout(genChains,1300);
-  else setTimeout(()=>{chainsChecked=false;chainsAnswer='';renderChains();},1600);
+  else if(ok)afterExercise(genChains,1300);
+  else afterExercise(()=>{chainsChecked=false;chainsAnswer='';renderChains();},1600);
 }
 
 function renderChains(){
@@ -1350,7 +1371,7 @@ function genEar(){
   earEx={chord,rootNote,opts};
   earAnswer=null;earChecked=false;earHint=false;earElimIdx=null;
   renderEar();
-  setTimeout(()=>playExChord(rootNote,chord.intervals,4),300);
+  previewTimer=setTimeout(()=>playExChord(rootNote,chord.intervals,4),300);
 }
 
 function earPickOpt(id){
@@ -1366,8 +1387,8 @@ function checkEar(){
   answerFeedback(ok,exCardEl());
   renderEar();
   if(window.BLITZ&&BLITZ.on('jazz')){} // на время — следующий вопрос даёт blitz.js
-  else if(ok)setTimeout(genEar,1300);
-  else setTimeout(()=>{earChecked=false;earAnswer=null;renderEar();},1600);
+  else if(ok)afterExercise(genEar,1300);
+  else afterExercise(()=>{earChecked=false;earAnswer=null;renderEar();},1600);
 }
 
 function renderEar(){
@@ -1427,14 +1448,15 @@ function genStyleId(){
   styleIdEx={style,opts};
   styleIdAnswer=null;styleIdChecked=false;styleIdHint=false;styleIdHintFeature=null;
   renderStyleId();
-  setTimeout(()=>playPatternEx(style.id),300);
+  previewTimer=setTimeout(()=>playPatternEx(style.id),300);
 }
 
 function playPatternEx(styleId){
   initAudio();
   stopAll();
   if(PATTERNS[styleId])PATTERNS[styleId](audioCtx.currentTime);
-  setTimeout(stopAll,11000);
+  clearTimeout(patternTimer);
+  patternTimer=setTimeout(stopAll,11000);
 }
 
 function styleIdPickOpt(id){
@@ -1450,8 +1472,8 @@ function checkStyleId(){
   answerFeedback(ok,exCardEl());
   renderStyleId();
   if(window.BLITZ&&BLITZ.on('jazz')){} // на время — следующий вопрос даёт blitz.js
-  else if(ok)setTimeout(genStyleId,1300);
-  else setTimeout(()=>{styleIdChecked=false;styleIdAnswer=null;renderStyleId();},1600);
+  else if(ok)afterExercise(genStyleId,1300);
+  else afterExercise(()=>{styleIdChecked=false;styleIdAnswer=null;renderStyleId();},1600);
 }
 
 function renderStyleId(){
@@ -1537,8 +1559,8 @@ function checkNotation(){
   answerFeedback(isOk,exCardEl());
   renderNotation();
   if(window.BLITZ&&BLITZ.on('jazz')){} // на время — следующий вопрос даёт blitz.js
-  else if(isOk)setTimeout(genNotation,1300);
-  else setTimeout(()=>{notationChecked=false;notationSeq=[];renderNotation();},1600);
+  else if(isOk)afterExercise(genNotation,1300);
+  else afterExercise(()=>{notationChecked=false;notationSeq=[];renderNotation();},1600);
 }
 
 function renderNotation(){
@@ -1618,13 +1640,13 @@ function quizPick(idx){
   if(ok)quizScore++;
   answerFeedback(ok,exCardEl());
   renderQuiz();
-  if(!(window.BLITZ&&BLITZ.on('jazz')))setTimeout(()=>{quizIdx++;loadQuizQ();},1400);
+  if(!(window.BLITZ&&BLITZ.on('jazz')))afterExercise(()=>{quizIdx++;loadQuizQ();},1400);
 }
 
 function renderQuiz(){
   const area=document.getElementById('exContent');
   if(!area)return;
-  if(!quizShuffled){initQuiz();return;}
+  if(!quizShuffled){if(quizOrder.length)loadQuizQ();else initQuiz();return;}
   const {q,opts,ans}=quizShuffled;
 
   let html=`<div class="ex-card">
@@ -1720,18 +1742,23 @@ function exportResultImage(){
 function printResult(){ window.print(); }
 
 /* ─── THEME / LANG ───────────────────────────────────── */
+function syncThemeControl(){
+  const dark=document.documentElement.dataset.theme==='dark';
+  document.getElementById('themeText').textContent=lang==='ru'?(dark?'Светлая':'Тёмная'):(dark?'Light':'Dark');
+  document.getElementById('themeIco').innerHTML=!dark?'<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>'
+    :'<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>';
+}
+syncThemeControl();
 document.getElementById('themeBtn').addEventListener('click',()=>{
   const dk=document.documentElement.getAttribute('data-theme')==='dark';
   document.documentElement.setAttribute('data-theme',dk?'light':'dark');
   localStorage.setItem('musicapp_theme',dk?'light':'dark');
-  document.getElementById('themeText').textContent=dk?'Тёмная':'Светлая';
-  document.getElementById('themeIco').innerHTML=dk
-    ?'<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>'
-    :'<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>';
+  syncThemeControl();
 });
 
 document.getElementById('langBtn').addEventListener('click',()=>{
   lang=lang==='ru'?'en':'ru';
+  syncThemeControl();
   localStorage.setItem('musicapp_lang',lang);
   document.getElementById('langText').textContent=lang==='ru'?'RU':'EN';
   document.getElementById('hdrTitle').textContent=lang==='ru'?'Джазовая гармония':'Jazz Harmony';

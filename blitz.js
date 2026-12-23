@@ -118,6 +118,8 @@
 
   function hit(mod, ok) {
     if (!on(mod)) return false;
+    // A click can arrive after the deadline but before the next 200 ms tick.
+    if (S.limit && Date.now() >= S.end) { finish(true); return true; }
     var h = S.h;
     try { if (h.isActive && !h.isActive()) return false; } catch (e) { return false; }
     if (S.lock) return false; // ответ на уже засчитанный вопрос (до перехода к следующему)
@@ -132,6 +134,8 @@
       setTimeout(function () {
         if (S !== sess || !S.running) return;
         S.lock = false;
+        if (S.limit && Date.now() >= S.end) { finish(true); return; }
+        if (h.isActive && !h.isActive()) return;
         try { h.next(); } catch (e) {}
       }, ok ? 450 : 1300);
     } else {

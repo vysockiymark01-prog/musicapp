@@ -28,7 +28,7 @@ html,body{overscroll-behavior-y:contain;}
   --shadow:0 1px 4px rgba(0,0,0,.07);
 }
 [data-theme="dark"]{
-  --bg:#0f172a;--card:#1e293b;--text:#f1f5f9;--muted:#64748b;
+  --bg:#0f172a;--card:#1e293b;--text:#f1f5f9;--muted:#b6c5d9;
   --border:#334155;--sl100:#334155;--sl200:#475569;
 }
 *{margin:0;padding:0;box-sizing:border-box;}
@@ -330,18 +330,23 @@ document.querySelectorAll('.filter-row .chip').forEach(btn=>{
 });
 
 /* ─── THEME / LANG ───────────────────────────────────── */
+function syncThemeControl(){
+  const dark=document.documentElement.dataset.theme==='dark';
+  document.getElementById('themeText').textContent=lang==='ru'?(dark?'Светлая':'Тёмная'):(dark?'Light':'Dark');
+  document.getElementById('themeIco').innerHTML=!dark?'<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>'
+    :'<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>';
+}
+syncThemeControl();
 document.getElementById('themeBtn').addEventListener('click',()=>{
   const dk=document.documentElement.getAttribute('data-theme')==='dark';
   document.documentElement.setAttribute('data-theme',dk?'light':'dark');
   localStorage.setItem('musicapp_theme',dk?'light':'dark');
-  document.getElementById('themeText').textContent=dk?'Тёмная':'Светлая';
-  document.getElementById('themeIco').innerHTML=dk
-    ?'<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>'
-    :'<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>';
+  syncThemeControl();
 });
 
 document.getElementById('langBtn').addEventListener('click',()=>{
   lang=lang==='ru'?'en':'ru';
+  syncThemeControl();
   localStorage.setItem('musicapp_lang',lang);
   document.getElementById('langText').textContent=lang==='ru'?'RU':'EN';
   document.getElementById('hdrTitle').textContent=lang==='ru'?'Музыкальные формы':'Musical Forms';

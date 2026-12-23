@@ -31,7 +31,7 @@ html,body{overscroll-behavior-y:contain;}
   --shadow:0 1px 3px rgba(0,0,0,.06);
 }
 [data-theme="dark"]{
-  --bg:#0f172a;--card:#1e293b;--text:#f1f5f9;--muted:#64748b;--border:#334155;
+  --bg:#0f172a;--card:#1e293b;--text:#f1f5f9;--muted:#b6c5d9;--border:#334155;
   --sl100:#334155;--sl200:#334155;--sl300:#475569;--sl400:#64748b;--sl500:#94a3b8;
   --sl600:#cbd5e1;--sl700:#e2e8f0;--sl800:#475569;--sl900:#f1f5f9;
   --shadow:0 1px 3px rgba(0,0,0,.3);
@@ -1289,7 +1289,9 @@ function genIdentifyEx(){
   
   return{key,mode,deg,inv,seventh,sym,midis,choices,func:info.func};
 }
+let pendingAdvance;
 function startIdentify(){
+  clearTimeout(pendingAdvance);
   idEx=genIdentifyEx();
   const dark=isDark();
   document.getElementById('idKeyName').textContent=idEx.key[lang];
@@ -1328,7 +1330,7 @@ function checkIdentify(choice){
     const funcEl=document.getElementById('ansFunc-'+idEx.sym);
     if(funcEl)funcEl.textContent=lang==='ru'?FUNC_RU[idEx.func]:FUNC_EN[idEx.func];
     playChord(idEx.midis,false);
-    if(!(window.BLITZ&&BLITZ.on('figured')))setTimeout(startIdentify,1400);
+    if(!(window.BLITZ&&BLITZ.on('figured')))pendingAdvance=setTimeout(startIdentify,1400);
   } else {
     idScore.w++;
     document.getElementById('idWrong').textContent=idScore.w;
@@ -1351,6 +1353,7 @@ function showIdHint(){
    BUILD TAB
    ============================================================ */
 function startBuild(){
+  clearTimeout(pendingAdvance);
   bdSelected=[];
   const g=getGrade();
   const keys=getAllowedKeys();
@@ -1408,7 +1411,7 @@ function checkBuild(){
     document.getElementById('bdFeedback').innerHTML=`<div class="feedback ok">✓ ${lang==='ru'?'Верно!':'Correct!'} ${lang==='ru'?FUNC_RU[bdEx.func]:FUNC_EN[bdEx.func]}</div>`;
     renderPiano('bdPiano','bdPianoClick',bdEx.midis);
     playChord(bdEx.midis,true);
-    if(!(window.BLITZ&&BLITZ.on('figured')))setTimeout(startBuild,1400);
+    if(!(window.BLITZ&&BLITZ.on('figured')))pendingAdvance=setTimeout(startBuild,1400);
   } else {
     bdScore.w++;
     document.getElementById('bdWrong').textContent=bdScore.w;
@@ -1443,6 +1446,7 @@ function setSqMode(m){
 }
 
 function startSequence(){
+  clearTimeout(pendingAdvance);
   sqSlotFilled=[];
   const g=getGrade();
   const keys=getAllowedKeys().filter(k=>k.signs<=3);
@@ -1523,12 +1527,12 @@ function checkSeqComplete(){
     sqScore.c++;
     document.getElementById('sqCorrect').textContent=sqScore.c;
     document.getElementById('sqFeedback').innerHTML=`<div class="feedback ok">✓ ${lang==='ru'?'Верно! '+sqEx.cad.ru:'Correct! '+sqEx.cad.en}</div>`;
-    if(!(window.BLITZ&&BLITZ.on('figured')))setTimeout(startSequence,1400);
+    if(!(window.BLITZ&&BLITZ.on('figured')))pendingAdvance=setTimeout(startSequence,1400);
   } else {
     sqScore.w++;
     document.getElementById('sqWrong').textContent=sqScore.w;
     document.getElementById('sqFeedback').innerHTML=`<div class="feedback err">✗ ${lang==='ru'?'Попробуй ещё раз':'Try again'}</div>`;
-    setTimeout(()=>{
+    pendingAdvance=setTimeout(()=>{
       sqSlotFilled=[];
       document.getElementById('sqFeedback').innerHTML='';
       document.querySelectorAll('#sqChain .seq-slot').forEach((s,i)=>{
@@ -1552,12 +1556,12 @@ function checkCadType(choice){
     sqScore.c++;
     document.getElementById('sqCorrect').textContent=sqScore.c;
     document.getElementById('sqFeedback').innerHTML=`<div class="feedback ok">✓ ${lang==='ru'?'Верно!':'Correct!'}</div>`;
-    if(!(window.BLITZ&&BLITZ.on('figured')))setTimeout(startSequence,1400);
+    if(!(window.BLITZ&&BLITZ.on('figured')))pendingAdvance=setTimeout(startSequence,1400);
   } else {
     sqScore.w++;
     document.getElementById('sqWrong').textContent=sqScore.w;
     document.getElementById('sqFeedback').innerHTML=`<div class="feedback err">✗ ${lang==='ru'?'Попробуй ещё раз':'Try again'}</div>`;
-    setTimeout(()=>{
+    pendingAdvance=setTimeout(()=>{
       document.getElementById('sqFeedback').innerHTML='';
       document.querySelectorAll('#sqCadAnswers .ans-btn').forEach(b=>{
         b.disabled=false;b.className='ans-btn';
@@ -1611,6 +1615,7 @@ function switchTab(t){
   refreshTab();
 }
 function refreshTab(){
+  clearTimeout(pendingAdvance);
   if(tab==='theory')renderTheory();
   else if(tab==='identify')startIdentify();
   else if(tab==='build')startBuild();
@@ -1669,8 +1674,6 @@ function applyLang(){
   set('bdCheck',t.check);
   set('sqModeB',t.sqBuild);set('sqModeI',t.sqIdentify);
   set('sqUndoBtn',t.undo);set('sqClearBtn',t.clear);
-  const dk=document.documentElement.getAttribute('data-theme')==='dark';
-  set('themeText',dk?t.light:t.dark);
   const sb=document.getElementById('soundBtn');if(sb)sb.title=lang==='ru'?'Звук':'Sound';
   set('backHomeLink', lang==='ru'?'← Главная':'← Home');
   set('assignBtnText',t.assignBtn);set('shareResultBtnText',t.shareResultBtn);
@@ -1683,6 +1686,7 @@ function applyLang(){
 }
 function toggleLang(){
   lang=lang==='ru'?'en':'ru';
+  syncThemeControl();
   localStorage.setItem('musicapp_lang',lang);
   document.getElementById('langText').textContent=lang==='ru'?'RU':'EN';
   applyLang();
@@ -1692,11 +1696,8 @@ function toggleTheme(){
   const dark=document.documentElement.getAttribute('data-theme')==='dark';
   document.documentElement.setAttribute('data-theme',dark?'light':'dark');
   localStorage.setItem('musicapp_theme',dark?'light':'dark');
-  document.getElementById('themeText').textContent=dark?(lang==='ru'?'Тёмная':'Dark'):(lang==='ru'?'Светлая':'Light');
   applyLang();
-  document.getElementById('themeIco').innerHTML=dark
-    ?'<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>'
-    :'<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>';
+  syncThemeControl();
   if(tab==='identify'&&idEx){
     document.getElementById('idStaff').innerHTML=drawStaff(idEx.midis,!dark,idEx.key,idEx.mode);
   }
@@ -1706,6 +1707,13 @@ function toggleTheme(){
 document.querySelectorAll('.gtab').forEach(b=>b.addEventListener('click',()=>switchGrade(b.dataset.g)));
 document.querySelectorAll('.mtab').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.t)));
 document.getElementById('langBtn').addEventListener('click',toggleLang);
+function syncThemeControl(){
+  const dark=document.documentElement.dataset.theme==='dark';
+  document.getElementById('themeText').textContent=lang==='ru'?(dark?'Светлая':'Тёмная'):(dark?'Light':'Dark');
+  document.getElementById('themeIco').innerHTML=!dark?'<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>'
+    :'<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>';
+}
+syncThemeControl();
 document.getElementById('themeBtn').addEventListener('click',toggleTheme);
 renderTheory();
 </script>

@@ -26,7 +26,7 @@ html,body{overscroll-behavior-y:contain;}
 :root{--bg:#f8fafc;--card:#fff;--text:#0f172a;--muted:#94a3b8;--border:#e2e8f0;
   --sl100:#f1f5f9;--sl200:#e2e8f0;--blue:#2563eb;--blue2:#1d4ed8;
   --green:#16a34a;--red:#dc2626;--shadow:0 1px 4px rgba(0,0,0,.07);}
-[data-theme="dark"]{--bg:#0f172a;--card:#1e293b;--text:#f1f5f9;--muted:#64748b;
+[data-theme="dark"]{--bg:#0f172a;--card:#1e293b;--text:#f1f5f9;--muted:#b6c5d9;
   --border:#334155;--sl100:#334155;--sl200:#475569;}
 *{margin:0;padding:0;box-sizing:border-box;}
 body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
@@ -129,6 +129,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
   font-size:13px;font-weight:800;box-shadow:0 8px 24px rgba(0,0,0,.25);
   z-index:9999;animation:musicappStreakIn .25s ease-out;pointer-events:none;white-space:nowrap;}
 [data-theme="dark"] .musicapp-streak-toast{background:#f1f5f9;color:#0f172a;}
+@media(max-width:480px){.hdr{flex-wrap:wrap;gap:6px}}
 </style>
 <script src="../hw.js"></script>
 <script src="../blitz.js"></script>
@@ -713,7 +714,9 @@ function answerInstrument(btn){
 /* ─── TAB 4: QUIZ (mixed, with streak) ──────────── */
 let curQuiz=null; // {kind, noteIdx, iv, resultIdx, choiceVals}
 
+let pendingAdvance;
 function nextQuiz2(){
+  clearTimeout(pendingAdvance);
   quizChosenVal=null;
   const kind=Math.random()<0.6?'note':'interval';
   if(kind==='note'){
@@ -796,11 +799,12 @@ function answerQuiz2(btn){
   document.getElementById('qstreak').textContent=quizStreak;
   document.getElementById('qbest').textContent=quizBestStreak;
   renderQuiz2();
-  if(correct&&!(window.BLITZ&&BLITZ.on('transpose')))setTimeout(nextQuiz2,1400);
+  if(correct&&!(window.BLITZ&&BLITZ.on('transpose')))pendingAdvance=setTimeout(nextQuiz2,1400);
 }
 
 /* ─── TABS ───────────────────────────────────────── */
 function showTab(n){
+  clearTimeout(pendingAdvance);
   for(let i=0;i<5;i++){
     document.getElementById(`tab${i}`).classList.toggle('active',i===n);
     document.getElementById(`panel${i}`).classList.toggle('show',i===n);

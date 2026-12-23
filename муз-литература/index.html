@@ -26,7 +26,7 @@ html,body{overscroll-behavior-y:contain;}
 :root{--bg:#f8fafc;--card:#fff;--text:#0f172a;--muted:#94a3b8;--border:#e2e8f0;
   --sl100:#f1f5f9;--sl200:#e2e8f0;--blue:#2563eb;--blue2:#1d4ed8;
   --green:#16a34a;--red:#dc2626;--shadow:0 1px 4px rgba(0,0,0,.07);}
-[data-theme="dark"]{--bg:#0f172a;--card:#1e293b;--text:#f1f5f9;--muted:#64748b;
+[data-theme="dark"]{--bg:#0f172a;--card:#1e293b;--text:#f1f5f9;--muted:#b6c5d9;
   --border:#334155;--sl100:#334155;--sl200:#475569;}
 *{margin:0;padding:0;box-sizing:border-box;}
 body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
@@ -1597,7 +1597,9 @@ function pickWeightedComposer(){
   }
   return COMPOSERS[COMPOSERS.length-1];
 }
+let pendingAdvance;
 function nextQuiz(){
+  clearTimeout(pendingAdvance);
   document.getElementById('quizNext').classList.remove('show');
   const types=['work_to_comp','comp_to_work','birth_year'];
   const type=types[Math.floor(Math.random()*types.length)];
@@ -1660,11 +1662,12 @@ function answerQuiz(btn,chosen,correct){
   document.getElementById('qsc').textContent=quizScore.c;
   document.getElementById('qsw').textContent=quizScore.w;
   document.getElementById('quizNext').classList.add('show');
-  if(chosen===correct&&!(window.BLITZ&&BLITZ.on('history')))setTimeout(nextQuiz,1500);
+  if(chosen===correct&&!(window.BLITZ&&BLITZ.on('history')))pendingAdvance=setTimeout(nextQuiz,1500);
 }
 
 /* ─── TABS ──────────────────────────────────── */
 function showTab(n){
+  clearTimeout(pendingAdvance);
   for(let i=0;i<3;i++){
     document.getElementById(`tab${i}`).classList.toggle('active',i===n);
     document.getElementById(`panel${i}`).classList.toggle('show',i===n);
@@ -1684,8 +1687,6 @@ function applyLang(){
   document.getElementById('qslC').textContent=L?'Верно':'Correct';
   document.getElementById('qslW').textContent=L?'Ошибки':'Errors';
   document.getElementById('qnTxt').textContent=L?'Следующий →':'Next →';
-  const dk=document.documentElement.getAttribute('data-theme')==='dark';
-  document.getElementById('themeText').textContent=dk?(L?'Светлая':'Light'):(L?'Тёмная':'Dark');
   const bhl=document.getElementById('backHomeLink');if(bhl)bhl.textContent=L?'← Главная':'← Home';
   const si=document.getElementById('searchInput');
   if(si)si.placeholder=L?'Поиск по имени или произведению...':'Search by name or work...';
@@ -1699,19 +1700,24 @@ function applyLang(){
 
 document.getElementById('langBtn').addEventListener('click',()=>{
   lang=lang==='ru'?'en':'ru';
+  syncThemeControl();
   localStorage.setItem('musicapp_lang',lang);
   document.getElementById('langText').textContent=lang==='ru'?'RU':'EN';
   applyLang();
 });
+function syncThemeControl(){
+  const dark=document.documentElement.dataset.theme==='dark';
+  document.getElementById('themeText').textContent=lang==='ru'?(dark?'Светлая':'Тёмная'):(dark?'Light':'Dark');
+  document.getElementById('themeIco').innerHTML=!dark?'<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>'
+    :'<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>';
+}
+syncThemeControl();
 document.getElementById('themeBtn').addEventListener('click',()=>{
   const dk=document.documentElement.getAttribute('data-theme')==='dark';
   document.documentElement.setAttribute('data-theme',dk?'light':'dark');
   localStorage.setItem('musicapp_theme',dk?'light':'dark');
   const L=lang==='ru';
-  document.getElementById('themeText').textContent=dk?(L?'Тёмная':'Dark'):(L?'Светлая':'Light');
-  document.getElementById('themeIco').innerHTML=dk
-    ?'<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>'
-    :'<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>';
+  syncThemeControl();
 });
 
 renderEraFilter();

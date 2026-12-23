@@ -31,7 +31,7 @@ html,body{overscroll-behavior-y:contain;}
   --shadow:0 1px 3px rgba(0,0,0,.06);
 }
 [data-theme="dark"]{
-  --bg:#0f172a;--card:#1e293b;--text:#f1f5f9;--muted:#64748b;--border:#334155;
+  --bg:#0f172a;--card:#1e293b;--text:#f1f5f9;--muted:#b6c5d9;--border:#334155;
   --sl100:#334155;--sl200:#334155;--sl300:#475569;--sl400:#64748b;--sl500:#94a3b8;
   --sl600:#cbd5e1;--sl700:#e2e8f0;--sl800:#475569;--sl900:#f1f5f9;
   --shadow:0 1px 3px rgba(0,0,0,.3);
@@ -603,8 +603,9 @@ const GRADE_CFG={
 // Duration labels
 const DUR_INFO=[
   {dur:4,   sym:'𝅝', labelRu:'Целая',   labelEn:'Whole'},
+  {dur:3, labelRu:'Половинная с точкой', labelEn:'Dotted half'},
   {dur:2,   sym:'𝅗𝅥', labelRu:'Половин.', labelEn:'Half'},
-  {dur:1.5, sym:'𝅗𝅥.', labelRu:'Пунктир', labelEn:'Dotted'},
+  {dur:1.5, sym:'𝅗𝅥.', labelRu:'Четверть с точкой', labelEn:'Dotted quarter'},
   {dur:1,   sym:'♩', labelRu:'Четверть', labelEn:'Quarter'},
   {dur:0.5, sym:'♪', labelRu:'Восьмая',  labelEn:'Eighth'},
 ];
@@ -817,12 +818,7 @@ function generateMelody(key,g,clef){
   if(notes.length>0){
     const tonics=scaleMidi.filter(m=>notePC(m)===key.t);
     if(tonics.length) notes[notes.length-1].midi=tonics[Math.floor(tonics.length/2)];
-    // Pick largest duration that (a) fits the remaining beats, (b) is in g.durs
-    const beatsUsed=notes.slice(0,-1).reduce((s,n)=>s+n.dur,0);
-    const lastBeats=totalBeats-beatsUsed;
-    const target=timeSig>=4?Math.min(lastBeats,2):Math.min(lastBeats,timeSig);
-    const valid=g.durs.filter(d=>d<=target);
-    if(valid.length) notes[notes.length-1].dur=Math.max(...valid);
+    // Keep the duration which already fills the last bar.
   }
   
   return{notes,timeSig,key};
@@ -1143,7 +1139,13 @@ function renderDurBtns(elId,activeDur,availDurs,clickFn,restFn=null){
    ================================================================ */
 let mEx=null, mInput=[], mDur=1, mPlaysLeft=3, mChecked=false;
 
+let dictationAdvance, dictationReveal;
+function resetDictationTimers(){
+  clearTimeout(dictationAdvance);
+  clearTimeout(dictationReveal);
+}
 function startMelodic(){
+  resetDictationTimers();
   mChecked=false;
   mInput=[];
   const g=getG();
@@ -1205,7 +1207,7 @@ function mPianoClick(midi){
   if(mChecked)return;
   const totalDur=mInput.reduce((s,n)=>s+n.dur,0);
   const maxDur=mEx.timeSig*getG().bars;
-  if(totalDur>=maxDur)return;
+  if(totalDur+mDur>maxDur)return;
   mInput.push({midi,dur:mDur});
   playTone(midiToFreq(midi),0,0.4,0.15);
   renderStaffArea('mStaffArea',mInput,'treble',mEx.timeSig,mEx.key,{userNotes:mInput});
@@ -1250,7 +1252,7 @@ function showMAnswer(){
 }
 
 function checkMelodic(){
-  if(!mEx||!mInput.length)return;
+  if(mChecked||!mEx||!mInput.length)return;
   mChecked=true;
   document.getElementById('mCheck').disabled=true;
   
@@ -1275,10 +1277,10 @@ function checkMelodic(){
     document.getElementById('mFeedback').innerHTML=
       `<div class="feedback ok">✓ ${lang==='ru'?`Отлично! ${pct}% совпадений`:`Great! ${pct}% correct`}</div>`;
     // Show correct melody
-    setTimeout(()=>{
+    dictationReveal=setTimeout(()=>{
       renderStaffArea('mStaffArea',target,'treble',mEx.timeSig,mEx.key);
     },300);
-    setTimeout(startMelodic,2000);
+    dictationAdvance=setTimeout(startMelodic,2000);
   } else {
     mScore.w++;
     document.getElementById('mWrong').textContent=mScore.w;
@@ -1296,12 +1298,14 @@ function checkMelodic(){
 let tvEx=null, tvTrebleIn=[], tvBassIn=[], tvDur=1, tvVoice='treble', tvPlaysLeft=3, tvChecked=false;
 
 function startTwoVoice(){
+  resetDictationTimers();
+  document.getElementById('tvCheckTxt').closest('button').disabled=false;
   tvChecked=false;
   tvTrebleIn=[];tvBassIn=[];
   const g=getG();
   const key=rand(allowedKeys());
   const mel=generateMelody(key,g,'treble');
-  const bass=generateMelody(key,g,'bass');
+  const bass=generateMelody(key,{...g,timeSigs:[mel.timeSig]},'bass');
   // Make bass same bar count
   tvEx={key,timeSig:mel.timeSig,treble:mel.notes,bass:bass.notes};
   tvDur=g.durs.includes(1)?1:g.durs[0];
@@ -1364,7 +1368,7 @@ function tvPianoClick(midi){
   const target=tvVoice==='treble'?tvEx.treble:tvEx.bass;
   const arr=tvVoice==='treble'?tvTrebleIn:tvBassIn;
   const maxDur=tvEx.timeSig*getG().bars;
-  if(arr.reduce((s,n)=>s+n.dur,0)>=maxDur)return;
+  if(arr.reduce((s,n)=>s+n.dur,0)+tvDur>maxDur)return;
   arr.push({midi,dur:tvDur});
   playTone(midiToFreq(midi),0,0.4,0.15);
   renderTVStaves();
@@ -1395,6 +1399,7 @@ function twoVoiceHint(){
 }
 function showTVAnswer(){
   if(!tvEx||tvChecked)return;
+  document.getElementById('tvCheckTxt').closest('button').disabled=true;
   tvChecked=true;
   const KEYSIG_W=(tvEx.key?tvEx.key.signs:0)*13+6;
   const sharedContentX=48+KEYSIG_W+28;
@@ -1448,7 +1453,8 @@ function playTwoVoice(){
 }
 
 function checkTwoVoice(){
-  if(!tvEx)return;
+  if(tvChecked||!tvEx)return;
+  document.getElementById('tvCheckTxt').closest('button').disabled=true;
   tvChecked=true;
   const checkVoice=(input,target)=>{
     let c=0;
@@ -1486,7 +1492,7 @@ function checkTwoVoice(){
     tvScore.c++;
     document.getElementById('tvCorrect').textContent=tvScore.c;
     document.getElementById('tvFeedback').innerHTML=`<div class="feedback ok">✓ ${lang==='ru'?`${avg}% верно`:`${avg}% correct`}</div>`;
-    setTimeout(startTwoVoice,2000);
+    dictationAdvance=setTimeout(startTwoVoice,2000);
   } else {
     tvScore.w++;
     document.getElementById('tvWrong').textContent=tvScore.w;
@@ -1501,6 +1507,8 @@ function checkTwoVoice(){
 let rEx=null, rInput=[], rDur=1, rPlaysLeft=4, rChecked=false;
 
 function startRhythm(){
+  resetDictationTimers();
+  document.getElementById('rCheckTxt').closest('button').disabled=false;
   rChecked=false; rInput=[];
   const g=getG();
   const key=rand(allowedKeys());
@@ -1553,7 +1561,7 @@ function rAddDur(d){
   if(rChecked)return;
   const maxDur=rEx.timeSig*getG().bars;
   const curDur=rInput.reduce((s,n)=>s+n.dur,0);
-  if(curDur>=maxDur)return;
+  if(curDur+rDur>maxDur)return;
   rInput.push({midi:71,dur:rDur}); // B4 - fixed pitch for display
   playTone(midiToFreq(71),0,0.15,0.12,'triangle');
   renderStaffArea('rStaffArea',rInput,'treble',rEx.timeSig,null,{userNotes:rInput});
@@ -1563,6 +1571,7 @@ function rhythmClear(){if(rChecked)return;rInput=[];renderStaffArea('rStaffArea'
 
 function showRAnswer(){
   if(!rEx||rChecked)return;
+  document.getElementById('rCheckTxt').closest('button').disabled=true;
   rChecked=true;
   const fixedTarget=rEx.notes.map(n=>({...n,midi:71}));
   renderStaffArea('rStaffArea',fixedTarget,'treble',rEx.timeSig,null);
@@ -1570,7 +1579,8 @@ function showRAnswer(){
   document.getElementById('rNext').style.display='block';
 }
 function checkRhythm(){
-  if(!rEx||!rInput.length)return;
+  if(rChecked||!rEx||!rInput.length)return;
+  document.getElementById('rCheckTxt').closest('button').disabled=true;
   rChecked=true;
   const target=rEx.notes;
   let correct=0;
@@ -1587,7 +1597,7 @@ function checkRhythm(){
   if(pct>=75){
     rScore.c++;document.getElementById('rCorrect').textContent=rScore.c;
     document.getElementById('rFeedback').innerHTML=`<div class="feedback ok">✓ ${lang==='ru'?`${pct}% верно`:`${pct}% correct`}</div>`;
-    setTimeout(startRhythm,1800);
+    dictationAdvance=setTimeout(startRhythm,1800);
   } else {
     rScore.w++;document.getElementById('rWrong').textContent=rScore.w;
     document.getElementById('rFeedback').innerHTML=`<div class="feedback err">✗ ${lang==='ru'?`${pct}% — попробуй ещё`:`${pct}% — try again`}</div>`;
@@ -1601,6 +1611,8 @@ function checkRhythm(){
 let eEx=null, eMarked=[], eChecked=false;
 
 function startErrors(){
+  resetDictationTimers();
+  document.getElementById('eCheckTxt').closest('button').disabled=false;
   eChecked=false;eMarked=[];
   const g=getG();
   const key=rand(allowedKeys());
@@ -1714,7 +1726,8 @@ function playErrors(){
 }
 
 function checkErrors(){
-  if(!eEx)return;
+  if(eChecked||!eEx)return;
+  document.getElementById('eCheckTxt').closest('button').disabled=true;
   eChecked=true;
   const errorIdxs=eEx.notes.map((n,i)=>n.hasError?i:-1).filter(i=>i>=0);
   const truePositives=eMarked.filter(i=>errorIdxs.includes(i)).length;
@@ -1727,7 +1740,7 @@ function checkErrors(){
   if(correct){
     eScore.c++;document.getElementById('eCorrect').textContent=eScore.c;
     document.getElementById('eFeedback').innerHTML=`<div class="feedback ok">✓ ${lang==='ru'?'Все ошибки найдены!':'All errors found!'}</div>`;
-    setTimeout(startErrors,2000);
+    dictationAdvance=setTimeout(startErrors,2000);
   } else {
     eScore.w++;document.getElementById('eWrong').textContent=eScore.w;
     document.getElementById('eFeedback').innerHTML=`<div class="feedback err">✗ ${lang==='ru'?`Верно: ${truePositives}/${errorIdxs.length}, лишних: ${falsePositives}`:`Correct: ${truePositives}/${errorIdxs.length}, false: ${falsePositives}`}</div>`;
@@ -1741,6 +1754,7 @@ function checkErrors(){
 let mtEx=null, mtChecked=false;
 
 function startMeter(){
+  resetDictationTimers();
   mtChecked=false;
   const g=getG();
   const key=rand(allowedKeys());
@@ -1795,11 +1809,11 @@ function checkMeter(choice){
   if(correct){
     mtScore.c++;document.getElementById('mtCorrect').textContent=mtScore.c;
     document.getElementById('mtFeedback').innerHTML=`<div class="feedback ok">✓ ${lang==='ru'?'Верно! Размер '+mtEx.timeSig+'/4':'Correct! '+mtEx.timeSig+'/4 meter'}</div>`;
-    setTimeout(startMeter,1600);
+    dictationAdvance=setTimeout(startMeter,1600);
   } else {
     mtScore.w++;document.getElementById('mtWrong').textContent=mtScore.w;
     document.getElementById('mtFeedback').innerHTML=`<div class="feedback err">✗ ${lang==='ru'?'Ошибка':'Wrong'}: ${lang==='ru'?'правильный размер ':'correct meter '}${mtEx.timeSig}/4</div>`;
-    setTimeout(startMeter,2000);
+    dictationAdvance=setTimeout(startMeter,2000);
   }
 }
 

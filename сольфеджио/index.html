@@ -40,7 +40,7 @@ html,body{overscroll-behavior-y:contain;}
   [data-theme="dark"] {
     --color-bg-primary:#0f172a; --color-bg-secondary:#1e293b; --color-bg-card:#1e293b;
     --color-bg-dark-element:#000000;
-    --color-text-primary:#f1f5f9; --color-text-secondary:#94a3b8; --color-text-muted:#64748b;
+    --color-text-primary:#f1f5f9; --color-text-secondary:#94a3b8; --color-text-muted:#b6c5d9;
     --color-border:#334155; --color-border-light:#1e293b;
     --color-blue-600:#3b82f6; --color-blue-700:#2563eb;
     --color-slate-50:#1e293b; --color-slate-100:#334155; --color-slate-200:#334155;
@@ -818,7 +818,7 @@ function toggleTheme(){
   document.getElementById('themeIcon').innerHTML = dk
     ? '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>'
     : '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
-  document.getElementById('themeText').textContent = dk ? t('light') : t('dark');
+  document.getElementById('themeText').textContent = dk ? t('dark') : t('light');
   renderExercise();
 }
 function toggleLang(){

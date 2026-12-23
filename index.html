@@ -25,7 +25,7 @@ html,body{overscroll-behavior-y:contain;}
 
 :root{--bg:#f8fafc;--card:#fff;--text:#0f172a;--muted:#94a3b8;--border:#e2e8f0;
   --sl100:#f1f5f9;--sl200:#e2e8f0;--blue:#2563eb;--shadow:0 1px 4px rgba(0,0,0,.07);}
-[data-theme="dark"]{--bg:#0f172a;--card:#1e293b;--text:#f1f5f9;--muted:#64748b;
+[data-theme="dark"]{--bg:#0f172a;--card:#1e293b;--text:#f1f5f9;--muted:#b6c5d9;
   --border:#334155;--sl100:#334155;--sl200:#475569;}
 *{margin:0;padding:0;box-sizing:border-box;}
 body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
@@ -205,20 +205,21 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
 .wn-ico{font-size:18px;flex-shrink:0;}
 
 /* Онбординг-тур для новых пользователей */
+html.tour-open,html.tour-open body{overflow:hidden;overscroll-behavior:none;}
 .tour-backdrop{position:fixed;inset:0;z-index:9998;background:transparent;}
 .tour-highlight{position:fixed;border-radius:14px;box-shadow:0 0 0 9999px rgba(15,23,42,.6);
   pointer-events:none;z-index:9999;transition:top .25s ease,left .25s ease,width .25s ease,height .25s ease;}
 [data-theme="dark"] .tour-highlight{box-shadow:0 0 0 9999px rgba(0,0,0,.72);}
-.tour-tip{position:fixed;z-index:10000;max-width:300px;width:calc(100vw - 32px);
+.tour-tip{flex-direction:column;position:fixed;z-index:10000;max-width:300px;width:calc(100vw - 32px);
   background:var(--card);border:1.5px solid var(--border);border-radius:16px;padding:16px;
-  box-shadow:0 12px 30px rgba(0,0,0,.3);transition:top .25s ease,left .25s ease;}
+  box-shadow:0 12px 30px rgba(0,0,0,.3);max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);overflow:auto;overscroll-behavior:contain;}
 .tour-tip-title{font-weight:900;font-size:14px;margin-bottom:6px;color:var(--text);}
-.tour-tip-body{font-size:12.5px;line-height:1.5;color:var(--text);margin-bottom:14px;}
-.tour-tip-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;}
+.tour-tip-body{overflow:auto;overscroll-behavior:contain;min-height:0;font-size:12.5px;line-height:1.5;color:var(--text);margin-bottom:14px;}
+.tour-tip-foot{flex:none;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;}
 .tour-dots{display:flex;gap:5px;}
 .tour-dot{width:6px;height:6px;border-radius:50%;background:var(--sl200);transition:all .2s;}
 .tour-dot.active{background:var(--blue);width:16px;border-radius:4px;}
-.tour-tip-btns{display:flex;gap:6px;}
+.tour-tip-btns{display:flex;flex-wrap:wrap;gap:6px;}
 .tour-tip-btns button{padding:7px 12px;border:none;border-radius:10px;font-size:11px;font-weight:800;cursor:pointer;}
 .tour-btn-skip{background:transparent;color:var(--muted);}
 .tour-btn-skip:hover{color:var(--text);}
@@ -316,6 +317,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
     <button class="hbtn data-btn-primary" id="timerToggleBtn">▶️ <span id="timerToggleText">Начать занятие</span></button>
     <span class="timer-today" id="timerTodayText"></span>
   </div>
+  <div class="timer-today" id="practiceAutoHint"></div>
   <div class="data-status" id="practiceBanner" style="display:none"></div>
 </div>
 
@@ -510,7 +512,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
 
 <div class="tour-backdrop" id="tourBackdrop" style="display:none"></div>
 <div class="tour-highlight" id="tourHighlight" style="display:none"></div>
-<div class="tour-tip" id="tourTip" style="display:none">
+<div class="tour-tip" id="tourTip" role="dialog" aria-modal="true" aria-labelledby="tourTipTitle" aria-describedby="tourTipBody" style="display:none">
   <div class="tour-tip-title" id="tourTipTitle"></div>
   <div class="tour-tip-body" id="tourTipBody"></div>
   <div class="tour-tip-foot">
@@ -720,6 +722,9 @@ function renderPractice(){
   const doneToday=p.streak.last===ts;
   const L=T[lang];
   btn.disabled=doneToday;
+  document.getElementById('practiceAutoHint').textContent=doneToday?'':lang==='ru'
+    ? 'Поставь таймер на паузу после минуты занятий за день, и день отметится автоматически.'
+    : 'Pause after a total of one minute today to mark your practice automatically.';
   document.getElementById('practiceMarkText').textContent=doneToday?L.practiceDoneText:L.practiceMarkText;
   const flame=document.getElementById('practiceStreakFlame');
   const txt=document.getElementById('practiceStreakText');
@@ -768,7 +773,8 @@ function markPracticeToday(){
 })();
 
 // Таймер занятия: считает время сегодняшней сессии, каждые 30 минут показывает
-// подбадривающий тост, а при остановке автоматически отмечает день как отработанный.
+// подбадривающий тост, а на паузе отмечает день после первой полной минуты занятий.
+const PRACTICE_AUTO_SECONDS=60;
 const TIMER_KEY='musicapp_practice_timer';
 const TIMER_PHRASES={
   ru:['Отличная работа! Так держать 💪','Ты молодец, продолжай в том же духе! 🎵','Прекрасный прогресс — ещё немного! 🔥','Настоящий музыкант тренируется каждый день 🎼','Ты справляешься великолепно! 👏','Ещё 30 минут позади — ты умница! ⭐'],
@@ -787,7 +793,7 @@ function getTimerData(){
 function saveTimerData(d){localStorage.setItem(TIMER_KEY,JSON.stringify(d));}
 function timerElapsedSeconds(d){
   if(!d.running||!d.startedAt)return d.seconds;
-  const delta=Math.min((Date.now()-d.startedAt)/1000,6*3600); // страховка от забытого запущенного таймера
+  const delta=Math.max(0,Math.min((Date.now()-d.startedAt)/1000,6*3600)); // страховка от забытого запущенного таймера
   return d.seconds+delta;
 }
 function formatTimer(totalSec){
@@ -849,7 +855,7 @@ function toggleTimer(){
     d.startedAt=null;
     saveTimerData(d);
     if(timerInterval){clearInterval(timerInterval);timerInterval=null;}
-    if(d.seconds>0)markPracticeToday();
+    if(d.seconds>=PRACTICE_AUTO_SECONDS)markPracticeToday();
   }else{
     d.running=true;
     d.startedAt=Date.now();
@@ -1085,7 +1091,7 @@ function collectAppData(){
   const data={};
   for(let i=0;i<localStorage.length;i++){
     const k=localStorage.key(i);
-    if(k&&k.indexOf('musicapp_')===0)data[k]=localStorage.getItem(k);
+    if(k&&(k.startsWith('musicapp_')||k==='mvpro3'))data[k]=localStorage.getItem(k);
   }
   return data;
 }
@@ -1153,9 +1159,14 @@ document.getElementById('importFile').addEventListener('change',(e)=>{
       const payload=JSON.parse(ev.target.result);
       const data=(payload&&typeof payload==='object'&&payload.data)?payload.data:payload;
       if(!data||typeof data!=='object')throw new Error('bad format');
+      if(Object.prototype.hasOwnProperty.call(data,'mvpro3')){
+        const cards=JSON.parse(data.mvpro3);
+        if(!cards || Array.isArray(cards) || typeof cards!=='object' ||
+           Object.values(cards).some(v=>v!=='known' && v!=='unknown'))throw new Error('bad glossary data');
+      }
       let count=0;
       Object.keys(data).forEach(k=>{
-        if(k.indexOf('musicapp_')===0){localStorage.setItem(k,data[k]);count++;}
+        if(k.startsWith('musicapp_')||k==='mvpro3'){localStorage.setItem(k,data[k]);count++;}
       });
       if(!count)throw new Error('no keys');
       showDataStatus(true,T[lang].importedMsg+count+T[lang].importedSuffix);
@@ -1192,11 +1203,13 @@ function buildTourSteps(){
   if(grid)steps.push({el:grid,titleKey:'tourGridTitle',bodyKey:'tourGridBody'});
   return steps;
 }
+let tourAutoTimer;
 function setTourVisible(v){
+  document.documentElement.classList.toggle('tour-open',v);
   const d=v?'block':'none';
   document.getElementById('tourBackdrop').style.display=d;
   document.getElementById('tourHighlight').style.display=d;
-  document.getElementById('tourTip').style.display=d;
+  document.getElementById('tourTip').style.display=v?'flex':'none';
 }
 function renderTourDots(i){
   document.getElementById('tourDots').innerHTML=tourSteps.map((_,idx)=>
@@ -1220,26 +1233,24 @@ function positionTourStep(){
   document.getElementById('tourNextBtn').textContent=(tourIndex===tourSteps.length-1)?L.tourDone:L.tourNext;
   document.getElementById('tourPrevBtn').style.visibility=tourIndex===0?'hidden':'visible';
   const tip=document.getElementById('tourTip');
-  const tipRect=tip.getBoundingClientRect();
-  let top=rect.bottom+pad*2;
-  if(top+tipRect.height>window.innerHeight-8){
-    top=rect.top-tipRect.height-pad*2;
-    if(top<8)top=Math.max(8,window.innerHeight-tipRect.height-8);
-  }
-  let left=rect.left;
-  if(left+tipRect.width>window.innerWidth-8)left=window.innerWidth-tipRect.width-8;
-  if(left<8)left=8;
-  tip.style.top=top+'px';
-  tip.style.left=left+'px';
   renderTourDots(tourIndex);
+  const {width,height}=tip.getBoundingClientRect();
+  const maxTop=Math.max(8,window.innerHeight-height-8);
+  const below=rect.bottom+2*pad;
+  const above=rect.top-height-2*pad;
+  const top=below<=maxTop ? below : (above>=8 ? above : maxTop);
+  tip.style.top=Math.min(maxTop,Math.max(8,top))+'px';
+  tip.style.left=Math.max(8,Math.min(rect.left,window.innerWidth-width-8))+'px';
 }
 function onTourReposition(){positionTourStep();}
 function showTourStep(i){
   tourIndex=i;
   const step=tourSteps[i];
   if(!step){endTour();return;}
-  step.el.scrollIntoView({block:'center',behavior:'smooth'});
-  setTimeout(positionTourStep,300);
+  step.el.scrollIntoView({block:'center',behavior:'instant'});
+  positionTourStep();
+  document.getElementById('tourTipBody').scrollTop=0;
+  document.getElementById('tourNextBtn').focus({preventScroll:true});
 }
 function endTour(){
   setTourVisible(false);
@@ -1248,6 +1259,7 @@ function endTour(){
   window.removeEventListener('resize',onTourReposition);
 }
 function startTour(){
+  clearTimeout(tourAutoTimer);
   tourSteps=buildTourSteps();
   if(!tourSteps.length)return;
   setTourVisible(true);
@@ -1257,7 +1269,7 @@ function startTour(){
 }
 function maybeAutoStartTour(){
   if(localStorage.getItem(TOUR_KEY))return;
-  setTimeout(startTour,600);
+  tourAutoTimer=setTimeout(startTour,600);
 }
 document.getElementById('tourNextBtn').addEventListener('click',()=>{
   if(tourIndex>=tourSteps.length-1){endTour();return;}
@@ -1269,8 +1281,16 @@ document.getElementById('tourPrevBtn').addEventListener('click',()=>{
 document.getElementById('tourSkipBtn').addEventListener('click',endTour);
 document.getElementById('tourBackdrop').addEventListener('click',endTour);
 document.addEventListener('keydown',(e)=>{
-  if(document.getElementById('tourTip').style.display!=='block')return;
+  if(!document.documentElement.classList.contains('tour-open'))return;
   if(e.key==='Escape')endTour();
+  if(e.key==='Tab'){
+    const first=document.getElementById('tourSkipBtn');
+    const last=document.getElementById('tourNextBtn');
+    if(e.shiftKey ? document.activeElement===first : document.activeElement===last){
+      e.preventDefault();
+      (e.shiftKey ? last : first).focus({preventScroll:true});
+    }
+  }
 });
 document.getElementById('tourBtn').addEventListener('click',startTour);
 

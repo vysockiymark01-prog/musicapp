@@ -26,7 +26,7 @@ html,body{overscroll-behavior-y:contain;}
   :root {
     --bg:#f8fafc; --bg2:#ffffff; --card:#ffffff;
     --border:#e2e8f0; --border-light:#f1f5f9;
-    --text:#0f172a; --text2:#475569; --muted:#94a3b8;
+    --text:#0f172a; --text2:#475569; --muted:#52647a;
     --accent:#2563eb; --accent-hover:#1d4ed8;
     --green:#10b981; --red:#ef4444;
     --shadow-sm:0 1px 3px rgba(0,0,0,.04);
@@ -36,7 +36,7 @@ html,body{overscroll-behavior-y:contain;}
   [data-theme="dark"] {
     --bg:#0f172a; --bg2:#1e293b; --card:#1e293b;
     --border:#334155; --border-light:#1e293b;
-    --text:#f1f5f9; --text2:#94a3b8; --muted:#64748b;
+    --text:#f1f5f9; --text2:#d5deeb; --muted:#b6c5d9;
     --accent:#3b82f6; --accent-hover:#2563eb;
     --shadow-sm:0 1px 3px rgba(0,0,0,.3);
     --shadow-md:0 10px 15px rgba(0,0,0,.3);
@@ -62,27 +62,28 @@ html,body{overscroll-behavior-y:contain;}
   /* FILTER PANELS */
   .filter-panel{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:10px 16px;margin-bottom:8px;box-shadow:var(--shadow-sm);}
   .search-box{position:relative;margin-bottom:8px;}
-  .search-box input{width:100%;padding:10px 34px 10px 14px;border-radius:var(--radius);border:1px solid var(--border);background:var(--card);color:var(--text);font-size:13px;box-shadow:var(--shadow-sm);}
+  .search-box input{width:100%;padding:10px 42px 10px 14px;border-radius:var(--radius);border:1px solid var(--border);background:var(--card);color:var(--text);font-size:13px;box-shadow:var(--shadow-sm);}
+  .search-box input::placeholder{color:var(--muted);opacity:1;}
   .search-box input:focus{outline:none;border-color:var(--accent);}
   .search-box .search-clear{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--muted);cursor:pointer;font-size:16px;padding:4px;display:none;}
-  .search-box .search-clear.show{display:block;}
+  .search-box .search-clear.show{display:block;width:36px;height:36px;right:3px;}
   .filter-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;}
   .filter-label{font-size:9px;font-weight:900;text-transform:uppercase;color:var(--muted);margin-right:2px;letter-spacing:.5px;white-space:nowrap;}
   .fbtn{padding:5px 11px;border-radius:20px;border:1px solid var(--border);background:transparent;color:var(--muted);cursor:pointer;font-size:10px;font-weight:700;text-transform:uppercase;transition:all .2s;}
   .filter-toggle{width:100%;padding:8px;margin-bottom:8px;border-radius:var(--radius);border:1px dashed var(--border);background:var(--card);color:var(--muted);cursor:pointer;font-size:10px;font-weight:800;text-transform:uppercase;text-align:center;}
   .filter-toggle:hover{border-color:var(--accent);color:var(--accent);}
   .fbtn:hover{border-color:var(--accent);color:var(--text);}
-  .fbtn.active{background:var(--accent);color:#fff;border-color:transparent;}
-  .fbtn[data-topic="all"].active,.fbtn[data-cls="all"].active{background:var(--accent);}
+  .fbtn.active{background:#2563eb;color:#fff;border-color:transparent;}
+  .fbtn[data-topic="all"].active,.fbtn[data-cls="all"].active{background:#2563eb;}
   .fbtn[data-topic="темп"].active{background:#7c3aed;}
   .fbtn[data-topic="динамика"].active{background:#dc2626;}
-  .fbtn[data-topic="характер"].active{background:#d97706;}
-  .fbtn[data-topic="форма"].active{background:#059669;}
-  .fbtn[data-topic="нотация"].active{background:#0284c7;}
-  .fbtn[data-cls="1-2"].active{background:#0284c7;}
+  .fbtn[data-topic="характер"].active{background:#b45309;}
+  .fbtn[data-topic="форма"].active{background:#047857;}
+  .fbtn[data-topic="нотация"].active{background:#0369a1;}
+  .fbtn[data-cls="1-2"].active{background:#0369a1;}
   .fbtn[data-cls="3-4"].active{background:#7c3aed;}
-  .fbtn[data-cls="5-6"].active{background:#d97706;}
-  .fbtn[data-cls="7-8"].active{background:#059669;}
+  .fbtn[data-cls="5-6"].active{background:#b45309;}
+  .fbtn[data-cls="7-8"].active{background:#047857;}
 
   /* PROGRESS */
   .progress-section{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:12px 16px;margin-bottom:12px;box-shadow:var(--shadow-sm);}
@@ -1187,7 +1188,10 @@ function applyUI() {
   document.getElementById('themeText').textContent = isDark ? t('themeLight') : t('themeDark');
   document.getElementById('langText').textContent = lang==='ru' ? 'RU' : 'EN';
   const sb=document.getElementById('soundBtn');if(sb)sb.title=lang==='ru'?'Звук':'Sound';
-  const ts=document.getElementById('termSearch');if(ts)ts.placeholder=t('searchPlaceholder');
+  const ts=document.getElementById('termSearch');
+  ts.placeholder=t('searchPlaceholder');
+  ts.setAttribute('aria-label',lang==='ru'?'Поиск терминов':'Search terms');
+  document.getElementById('searchClearBtn').setAttribute('aria-label',lang==='ru'?'Очистить поиск':'Clear search');
   document.getElementById('fl1').textContent = t('topicLabel');
   document.getElementById('fl2').textContent = t('clsLabel');
   document.getElementById('progTitle').textContent = t('progTitle');
@@ -1258,11 +1262,11 @@ function toggleLang() {
 
 let filtersExpanded = false;
 function switchMode(m) {
+  if(m!==mode && window.BLITZ && BLITZ.on('glossary'))BLITZ.stop();
   mode = m;
   ['cards','quiz','match','review'].forEach((x,i)=>document.getElementById('tab'+i).classList.toggle('active',x===m));
   const compact = (m==='quiz' || m==='match');
   filtersExpanded = false;
-  const sb=document.querySelector('.search-box');if(sb)sb.style.display=compact?'none':'';
   document.getElementById('filterPanelTopic').style.display = compact ? 'none' : '';
   document.getElementById('filterPanelCls').style.display = compact ? 'none' : '';
   document.getElementById('progressSection').style.display = compact ? 'none' : '';
@@ -1320,7 +1324,17 @@ function setCls(cls) {
 }
 
 // ── RENDER ALL ────────────────────────────────────────────────
-function renderAll() { renderProgress(); if(mode==='cards')initCards(); else if(mode==='quiz')initQuiz(); else if(mode==='review')initReview(); else initMatch(); }
+// Discard delayed quiz/match transitions when the selection or mode changes.
+let exerciseTimer;
+function renderAll() {
+  clearTimeout(exerciseTimer);
+  document.body.classList.remove('has-next-bar');
+  renderProgress();
+  if(mode==='cards')initCards();
+  else if(mode==='quiz')initQuiz();
+  else if(mode==='review')initReview();
+  else initMatch();
+}
 
 function initReview() {
   deck = filtered().filter(x=>srsIsDue(x.term));
@@ -1461,10 +1475,12 @@ function cardAns(knew) {
 let qDeck=[], qIdx=0, qScore=0, qAnswered=false, quizFinished=false;
 
 function initQuiz() {
+  clearTimeout(exerciseTimer);
   const f=filtered();
   quizFinished=false;
+  qDeck=[]; qIdx=0; qScore=0;
   if(!f.length){document.getElementById('mainContent').innerHTML=`<div class="empty-state">${t('emptyQuiz')}</div>`;return;}
-  qDeck=shuffle(f); qIdx=0; qScore=0; showQ();
+  qDeck=shuffle(f); showQ();
 }
 
 function showQ() {
@@ -1513,7 +1529,7 @@ function qAns(btn,chosen,correct) {
     btn.classList.add('correct'); qScore++; progress[correct]='known';
     answerFeedback(true,btn);
     save();
-    if(!(window.BLITZ&&BLITZ.on('glossary')))setTimeout(nextQ,900);
+    if(!(window.BLITZ&&BLITZ.on('glossary')))exerciseTimer=setTimeout(nextQ,900);
   } else {
     btn.classList.add('wrong');
     answerFeedback(false,btn);
@@ -1534,6 +1550,7 @@ function nextQ(){qIdx++;showQ();}
 let mPairs=[], mSel=null, mMatched=[], mErrors=0, mStart=0;
 
 function initMatch() {
+  clearTimeout(exerciseTimer);
   const f=filtered();
   if(f.length<2){document.getElementById('mainContent').innerHTML=`<div class="empty-state">${t('emptyMatch')}</div>`;return;}
   mPairs=shuffle(f).slice(0,6);
@@ -1573,8 +1590,8 @@ function mClick(el) {
     document.getElementById('mst').textContent=t('matchStatus')(mMatched.length,mPairs.length);
     if(mMatched.length===mPairs.length){
       const sec=Math.round((Date.now()-mStart)/1000);
-      if(window.BLITZ&&BLITZ.on('glossary')){setTimeout(initMatch,350);return;} // на время — сразу новые пары
-      setTimeout(()=>{
+      if(window.BLITZ&&BLITZ.on('glossary')){exerciseTimer=setTimeout(initMatch,350);return;} // на время — сразу новые пары
+      exerciseTimer=setTimeout(()=>{
         document.getElementById('mainContent').innerHTML=`<div class="match-wrap"><div class="match-done-box">
           <h2>${t('matchDone')}</h2>
           <p>${t('matchDoneStats')(mErrors,sec)}</p>

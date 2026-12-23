@@ -30,7 +30,7 @@ html,body{overscroll-behavior-y:contain;}
   --shadow:0 1px 4px rgba(0,0,0,.07);
 }
 [data-theme="dark"]{
-  --bg:#0f172a;--card:#1e293b;--text:#f1f5f9;--muted:#64748b;--border:#334155;
+  --bg:#0f172a;--card:#1e293b;--text:#f1f5f9;--muted:#b6c5d9;--border:#334155;
   --sl100:#334155;--sl200:#334155;--sl300:#475569;--sl500:#94a3b8;--sl700:#e2e8f0;
 }
 *{margin:0;padding:0;box-sizing:border-box;}
@@ -195,6 +195,8 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
   .cards{columns:1;}
   .hdr-title{font-size:13px;}
 }
+@media(max-width:480px){.act-btn{padding-inline:7px}}
+body.guessing-author :is(.controls,#cardsGrid,#randomCard,#countLbl,#emptyState,#favBtn,#randomBtn){display:none!important;}
 </style>
 <script src="../hw.js"></script>
 </head>
@@ -714,8 +716,17 @@ function showRandom(){
 function closeRandom(){document.getElementById('randomCard').classList.remove('show');}
 
 /* ─── QUIZ ──────────────────────────────────────────────────────────── */
+function updateQuizVisibility(){
+  document.body.classList.toggle('guessing-author',quizMode);
+  document.getElementById('quizTxt').textContent=lang==='ru'
+    ? (quizMode?'Вернуться к цитатам':'Угадай автора')
+    : (quizMode?'Back to quotes':'Guess the Author');
+}
 function toggleQuiz(){
+  clearTimeout(pendingAdvance);
   quizMode=!quizMode;
+  closeRandom();
+  updateQuizVisibility();
   document.getElementById('quizPanel').classList.toggle('show',quizMode);
   document.getElementById('quizBtn').classList.toggle('quiz-active',quizMode);
   if(quizMode){quizScore={c:0,w:0};updateQuizScore();nextQuiz();}
@@ -728,7 +739,9 @@ function updateQuizScore(){
 let quizCorrectId=null;
 // Домашнее задание может ограничить викторину эпохой/школой (см. блок в конце файла).
 let hwQuotePool=null;
+let pendingAdvance;
 function nextQuiz(){
+  clearTimeout(pendingAdvance);
   let pool=ALL_QUOTES;
   if(hwQuotePool){ const f=ALL_QUOTES.filter(hwQuotePool); if(f.length>=4) pool=f; }
   if(pool.length<4)return;
@@ -784,7 +797,7 @@ function answerQuiz(btn){
   document.getElementById('quizNext').classList.add('show');
   document.getElementById('quizHintBtn').style.display='none';
   document.getElementById('quizHintBox').style.display='none';
-  if(chosen===correct)setTimeout(nextQuiz,1400);
+  if(chosen===correct)pendingAdvance=setTimeout(nextQuiz,1400);
 }
 
 /* ─── FILTERS ───────────────────────────────────────────────────────── */
@@ -828,7 +841,7 @@ function applyLang(){
   document.getElementById('themeAud').textContent=ru?'О публике':'Audience';
   document.getElementById('randomTxt').textContent=ru?'Случайная':'Random';
   document.getElementById('favTxt').textContent=ru?'Избранное':'Favorites';
-  document.getElementById('quizTxt').textContent=ru?'Угадай автора':'Guess the Author';
+  updateQuizVisibility();
   document.getElementById('qCLbl').textContent=ru?'Верно':'Correct';
   document.getElementById('qWLbl').textContent=ru?'Ошибки':'Errors';
   document.getElementById('quizNextTxt').textContent=ru?'Следующая →':'Next →';
@@ -885,7 +898,7 @@ applyLang();
   const L = () => lang==='en' ? 'en' : 'ru';
   const modName = () => MHW.MODULES[MOD][L()];
   const cfg = () => {
-    const parts = [modName(), document.getElementById('quizTxt').textContent.trim()];
+    const parts = [modName(), lang==='ru'?'Угадай автора':'Guess the Author'];
     const p = {};
     if(filterEra !== 'all'){ p.era = filterEra; parts.push((ERA_LABELS[filterEra]||{})[lang] || filterEra); }
     if(filterOrigin !== 'all'){ p.org = filterOrigin; parts.push((ORIGIN_LABELS[filterOrigin]||{})[lang] || filterOrigin); }

@@ -26,7 +26,7 @@ html,body{overscroll-behavior-y:contain;}
 :root{--bg:#f8fafc;--card:#fff;--text:#0f172a;--muted:#94a3b8;--border:#e2e8f0;
   --sl100:#f1f5f9;--sl200:#e2e8f0;--blue:#2563eb;--blue2:#1d4ed8;
   --green:#16a34a;--red:#dc2626;--shadow:0 1px 4px rgba(0,0,0,.07);}
-[data-theme="dark"]{--bg:#0f172a;--card:#1e293b;--text:#f1f5f9;--muted:#64748b;
+[data-theme="dark"]{--bg:#0f172a;--card:#1e293b;--text:#f1f5f9;--muted:#b6c5d9;
   --border:#334155;--sl100:#334155;--sl200:#475569;}
 *{margin:0;padding:0;box-sizing:border-box;}
 body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
@@ -636,7 +636,9 @@ function setLevel(n){
   nextQuiz();
 }
 
+let pendingAdvance;
 function nextQuiz(){
+  clearTimeout(pendingAdvance);
   const L=lang_data[lang];
   const lvl=QUIZ_LEVELS[quizLevel];
   quizAnswered=false;
@@ -726,10 +728,11 @@ function answerQuiz(btn,chosen,correct){
   answerFeedback(quizOk,btn);
   document.getElementById('qC').textContent=quizScore.c;
   document.getElementById('qW').textContent=quizScore.w;
-  if(chosen===correct&&!(window.BLITZ&&BLITZ.on('keys')))setTimeout(nextQuiz,1400);
+  if(chosen===correct&&!(window.BLITZ&&BLITZ.on('keys')))pendingAdvance=setTimeout(nextQuiz,1400);
 }
 
 function setMode(m){
+  clearTimeout(pendingAdvance);
   mode=m;
   document.getElementById('modeExplore').classList.toggle('active',m==='explore');
   document.getElementById('modeQuiz').classList.toggle('active',m==='quiz');

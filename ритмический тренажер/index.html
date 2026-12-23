@@ -38,7 +38,7 @@ html,body{overscroll-behavior-y:contain;}
   [data-theme="dark"] {
     --color-bg-primary:#0f172a; --color-bg-secondary:#1e293b; --color-bg-card:#1e293b;
     --color-bg-dark-element:#000000;
-    --color-text-primary:#f1f5f9; --color-text-secondary:#94a3b8; --color-text-muted:#64748b;
+    --color-text-primary:#f1f5f9; --color-text-secondary:#94a3b8; --color-text-muted:#b6c5d9;
     --color-border:#334155; --color-border-light:#1e293b;
     --color-blue-600:#3b82f6; --color-blue-700:#2563eb;
     --color-slate-50:#1e293b; --color-slate-100:#334155; --color-slate-200:#334155;
@@ -91,6 +91,10 @@ html,body{overscroll-behavior-y:contain;}
   .divider-line{width:3px;height:50px;background:rgba(255,255,255,.15);border-radius:2px;transition:all .2s;}
   .divider:hover .divider-line{background:rgba(255,255,255,.4);}
   .divider.beamed .divider-line{background:transparent;}
+  .divider.find-choice:not(.beamed) .divider-line{width:20px;height:18px;border-radius:6px;border:2px dashed #fcd34d;background:transparent;transform:translateY(-15px);}
+  .divider.find-choice:not(.beamed):hover .divider-line{background:#fcd34d44;}
+  .divider.find-choice.hit .divider-line,.divider.find-choice.miss .divider-line{outline:2px solid #34d399;width:20px;height:18px;border-radius:6px;transform:translateY(-15px);}
+  .divider.find-choice.miss .divider-line{outline-color:#fb7185;}
 
   /* BEAT RULER */
   .beat-ruler{display:flex;width:100%;justify-content:center;gap:0;margin-top:-4px;}
@@ -214,6 +218,7 @@ html,body{overscroll-behavior-y:contain;}
     .rule-card{padding:12px;}
     .rule-text{font-size:12px;}
   }
+@media(max-width:480px){.tabs{flex-wrap:wrap}.tabs .tab{flex:1 1 42%;min-width:0;padding:8px 2px}}
 </style>
 <script src="../hw.js"></script>
 <script src="../blitz.js"></script>
@@ -322,7 +327,12 @@ const L = {
     correct: 'Верно', errors: 'Ошибок', total: 'Всего',
     reset: 'Сброс', check: 'Проверить', next: 'Далее →', hint: '💡 Подсказка',
     rule: 'Правило',
-    findTag: '🔍 Найди ошибочное ребро — нажми на него',
+    findMissing:'🔍 Где не хватает ребра? Нажми на промежуток в пунктирной рамке.',
+    findExtra:'🔍 Найди лишнее ребро и нажми на него.',
+    missingOk:'Верно! Здесь не хватает ребра между нотами одной доли.',
+    extraOk:'Верно! Это лишнее ребро соединяет ноты разных долей.',
+    missingWrong:'Ошибка в другом месте. Найди промежуток между несоединёнными короткими нотами одной доли.',
+    extraWrong:'Ошибка в другом месте. Найди лишнее ребро между долями.',
     errTitle: '❌ Ошибка', okTitle: '✅ Верно!',
     instruction: (ts) => `<b>Как читать:</b> цифры под нотами — это доли такта (удары). Ноты, которые звучат в пределах <b>одной доли</b>, нужно объединить ребром (вязкой). Нажми на <b>вертикальную черту</b> между нотами, чтобы поставить или убрать ребро.`,
     hintMsg: 'Правильная группировка показана — запомни и нажми «Далее».',
@@ -338,7 +348,12 @@ const L = {
     correct: 'Correct', errors: 'Errors', total: 'Total',
     reset: 'Reset', check: 'Check', next: 'Next →', hint: '💡 Hint',
     rule: 'Rule',
-    findTag: '🔍 Find the wrong beam — tap it',
+    findMissing:'🔍 Find the missing beam. Tap the gap in a dashed box.',
+    findExtra:'🔍 Find and tap the extra beam.',
+    missingOk:'Correct! A beam is missing between notes in the same beat.',
+    extraOk:'Correct! This extra beam crosses a beat boundary.',
+    missingWrong:'Look for a gap between unconnected short notes within a beat.',
+    extraWrong:'Look for an extra beam across a beat boundary.',
     errTitle: '❌ Error', okTitle: '✅ Correct!',
     instruction: (ts) => `<b>How to read:</b> the numbers below the notes are the <b>beats</b> of the bar. Notes that belong to the <b>same beat</b> must be joined by a beam. Tap the <b>vertical line</b> between notes to add or remove a beam.`,
     hintMsg: 'Correct grouping is shown — memorise it and press Next.',
@@ -639,7 +654,9 @@ const RULES = [
 ];
 
 // ── TABS ──────────────────────────────────────────────────────
+let beamAdvance;
 function switchTab(tab) {
+  clearTimeout(beamAdvance);
   currentTab = tab;
   document.querySelectorAll('.tab').forEach((b,i)=>b.classList.toggle('active',['group','find','rules','clap'][i]===tab));
   document.getElementById('timeSigRow').style.display = tab === 'rules' ? 'none' : '';
@@ -711,11 +728,13 @@ function noteColor() { return '#e2e8f0'; }
 
 // ── RENDER EXERCISE ────────────────────────────────────────────
 function getExercises() {
-  return VALID_EXERCISES.filter(e => e.ts === timeSig && e.diff === difficulty);
+  return VALID_EXERCISES.filter(e => e.ts === timeSig && e.diff === difficulty &&
+    (currentTab!=='find' || e.notes.some((n,i)=>DUR_BEAM.includes(n)&&DUR_BEAM.includes(e.notes[i+1]))));
 }
 
 let exIdx = 0;
 function renderExercise() {
+  clearTimeout(beamAdvance);
   const pool = getExercises();
   if (!pool.length) {
     document.getElementById('mainContent').innerHTML = `
@@ -739,7 +758,6 @@ function renderExercise() {
   hintShown = false;
 
   renderExerciseUI(currentEx, beamState, null);
-  setTimeout(drawBeams, 0);
 }
 
 function nextExercise() {
@@ -779,13 +797,13 @@ function renderExerciseUI(ex, bState, checkResult) {
     <div class="rule-icon">💡</div>
     <div>
       <div class="rule-title">${T('rule')} · ${ex.ts}</div>
-      <div class="rule-text">${T('instruction', ex.ts)}</div>
+      <div class="rule-text">${isFind ? '' : T('instruction', ex.ts)}</div>
       <div class="rule-text" style="margin-top:6px;color:var(--color-text-muted);font-size:12px;">${getShortRule(ex.ts)}</div>
     </div>
   </div>`;
 
   if (isFind) {
-    html += `<div style="margin-bottom:12px"><span class="find-tag">${T('findTag')}</span></div>`;
+    html += `<div style="margin-bottom:12px"><span class="find-tag">${T(window._findErrorType==='missing'?'findMissing':'findExtra')}</span></div>`;
   }
 
   // Error / success boxes
@@ -799,34 +817,40 @@ function renderExerciseUI(ex, bState, checkResult) {
   html += buildNoteRow(notes, beamsToShow, correctBeams, checkResult, nc, beatBoundaries, isFind);
   html += `</div>`;
 
-  // Actions (same for both Group and Find Error tabs)
-  html += `<div class="actions">
-    <button class="action-btn dark" onclick="resetBeams()">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
-      ${T('reset')}
-    </button>
-    <button class="action-btn primary" id="checkBtn" onclick="checkAnswer()" ${checked?'disabled':''}>
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
-      ${T('check')}
-    </button>
-    <button class="action-btn secondary" onclick="nextExercise()">
-      ${T('next')}
-    </button>
-  </div>`;
-  if (!checked && !hintShown) {
-    html += `<div style="text-align:center;margin-top:10px;">
-      <button class="action-btn secondary" style="margin:auto" onclick="showHintBeams()">
-        ${T('hint')}
+  if(isFind){
+    html += `<div class="actions"><button class="action-btn dark" onclick="resetBeams()">${T('reset')}</button>
+      <button class="action-btn secondary" onclick="nextExercise()">${T('next')}</button></div>`;
+  } else {
+    html += `<div class="actions">
+      <button class="action-btn dark" onclick="resetBeams()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+        ${T('reset')}
+      </button>
+      <button class="action-btn primary" id="checkBtn" onclick="checkAnswer()" ${checked?'disabled':''}>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+        ${T('check')}
+      </button>
+      <button class="action-btn secondary" onclick="nextExercise()">
+        ${T('next')}
       </button>
     </div>`;
-  }
-  if (hintShown && !checked) {
-    html += `<div style="text-align:center;margin-top:10px;font-size:12px;color:var(--color-text-muted);">${T('hintMsg')}</div>`;
+    if (!checked && !hintShown) {
+      html += `<div style="text-align:center;margin-top:10px;">
+        <button class="action-btn secondary" style="margin:auto" onclick="showHintBeams()">
+          ${T('hint')}
+        </button>
+      </div>`;
+    }
+    if (hintShown && !checked) {
+      html += `<div style="text-align:center;margin-top:10px;font-size:12px;color:var(--color-text-muted);">${T('hintMsg')}</div>`;
+    }
+
   }
 
   html += `</div>`; // ex-box
 
   document.getElementById('mainContent').innerHTML = html;
+  drawBeams();
 }
 
 function getShortRule(ts) {
@@ -864,9 +888,11 @@ function buildNoteRow(notes, beams, correctBeams, checkResult, nc, beatBoundarie
       const isBeamed = beams[i];
       const divClass = isBeamed ? 'divider beamed' : 'divider';
       const canBeam = DUR_BEAM.includes(notes[i]) && DUR_BEAM.includes(notes[i+1]);
-      const tooltip = isBeamed ? 'Убрать ребро' : 'Поставить ребро';
+      const tooltip = !canBeam ? '' : isFind
+        ? T(window._findErrorType==='missing'?'findMissing':'findExtra')
+        : isBeamed ? 'Убрать ребро' : 'Поставить ребро';
       const onclickFn = isFind ? `findErrorClick(${i})` : `toggleBeam(${i})`;
-      html += `<div class="${divClass}" data-divider="${i}" title="${tooltip}" onclick="${canBeam ? onclickFn : ''}">
+      html += `<div class="${divClass}${isFind && canBeam ? ' find-choice' : ''}" data-divider="${i}" title="${tooltip}" onclick="${canBeam ? onclickFn : ''}">
         <div class="divider-line"></div>
       </div>`;
     }
@@ -923,10 +949,10 @@ function buildBeamOverlay(notes, beams, nc) {
 
 // Called after DOM update to draw beam lines
 function drawBeams() {
-  const placeholder = document.getElementById('beamOverlayPlaceholder');
+  const placeholder = document.querySelector('#noteDisplay #beamOverlayPlaceholder');
   if (!placeholder) return;
   const groups = JSON.parse(placeholder.dataset.groups || '[]');
-  const wrap = document.getElementById('noteRowWrap');
+  const wrap = document.querySelector('#noteDisplay #noteRowWrap');
   if (!wrap || !groups.length) return;
 
   const wrapRect = wrap.getBoundingClientRect();
@@ -1039,7 +1065,6 @@ function toggleBeam(idx) {
 
   beamState[idx] = !beamState[idx];
   renderExerciseUI(currentEx, beamState, null);
-  setTimeout(drawBeams, 0);
 }
 
 // ── HINT ──────────────────────────────────────────────────────
@@ -1048,11 +1073,11 @@ function showHintBeams() {
   // Update beamState to correct values so clicking Check after hint passes
   beamState = computeCorrectBeams(currentEx.notes, currentEx.ts);
   renderExerciseUI(currentEx, beamState, null);
-  setTimeout(drawBeams, 0);
 }
 
 // ── RESET ─────────────────────────────────────────────────────
 function resetBeams() {
+  clearTimeout(beamAdvance);
   const correctBeams = computeCorrectBeams(currentEx.notes, currentEx.ts);
   if (currentTab === 'find') {
     beamState = introduceError(correctBeams, currentEx.notes, currentEx.ts);
@@ -1062,14 +1087,13 @@ function resetBeams() {
   checked = false;
   hintShown = false;
   renderExerciseUI(currentEx, beamState, null);
-  setTimeout(drawBeams, 0);
   document.getElementById('errorBox').classList.remove('show');
   document.getElementById('successBox').classList.remove('show');
 }
 
 // ── CHECK ANSWER ──────────────────────────────────────────────
 function checkAnswer() {
-  if (checked) return;
+  if (checked || currentTab!=='group') return;
   checked = true;
 
   const correctBeams = computeCorrectBeams(currentEx.notes, currentEx.ts);
@@ -1085,13 +1109,16 @@ function checkAnswer() {
   }
 
   const isCorrect = errors.length === 0 && missing.length === 0;
+  // Re-render with color feedback
+  const checkResult = buildCheckResult(correctBeams, errors, missing);
+  renderExerciseUI(currentEx, beamState, checkResult);
   answerFeedback(isCorrect, document.getElementById('noteDisplay'));
 
   if (isCorrect) {
     if (!hintShown) scoreOk++;
     document.getElementById('successBox').classList.add('show');
     document.getElementById('successText').innerHTML = buildSuccessText(currentEx.ts);
-    if (!(window.BLITZ && BLITZ.on('rhythm'))) setTimeout(() => nextExercise(), 900);
+    if (!(window.BLITZ && BLITZ.on('rhythm'))) beamAdvance=setTimeout(nextExercise,900);
   } else {
     scoreErr++;
     document.getElementById('errorBox').classList.add('show');
@@ -1100,10 +1127,7 @@ function checkAnswer() {
 
   updateScore();
 
-  // Re-render with color feedback
-  const checkResult = buildCheckResult(correctBeams, errors, missing);
-  renderExerciseUI(currentEx, beamState, checkResult);
-  setTimeout(drawBeams, 0);
+
 }
 
 function buildCheckResult(correctBeams, errors, missing) {
@@ -1222,24 +1246,24 @@ function findErrorClick(divIdx) {
   scoreTot++;
 
   const isCorrectClick = (divIdx === window._findErrorCorrect);
+  const chosen=document.querySelector('#noteDisplay [data-divider="'+divIdx+'"]');
+  if(chosen)chosen.classList.add(isCorrectClick?'hit':'miss');
   answerFeedback(isCorrectClick, document.getElementById('noteDisplay'));
 
   if (isCorrectClick) {
     scoreOk++;
     document.getElementById('successBox').classList.add('show');
-    document.getElementById('successText').textContent = 'Правильно! Именно это ребро нарушает правило.';
+    document.getElementById('successText').textContent = T(window._findErrorType+'Ok');
   } else {
     scoreErr++;
     document.getElementById('errorBox').classList.add('show');
-    document.getElementById('errorText').textContent = 'Нет, ошибка в другом месте. Ищи ребро, которое перебрасывает через границу доли.';
+    document.getElementById('errorText').textContent = T(window._findErrorType+'Wrong');
   }
 
   updateScore();
 
   // After a moment, show next
-  setTimeout(() => {
-    if (isCorrectClick && !(window.BLITZ && BLITZ.on('rhythm'))) nextExercise();
-  }, 1500);
+  if (isCorrectClick && !(window.BLITZ && BLITZ.on('rhythm'))) beamAdvance=setTimeout(nextExercise,1500);
 }
 
 // ── SCORE UI ──────────────────────────────────────────────────
@@ -1306,7 +1330,6 @@ function renderRules() {
 // ── INIT ──────────────────────────────────────────────────────
 applyStaticLabels();
 renderExercise();
-setTimeout(drawBeams, 0);
 </script>
 <script>
 // ── 👏 Прохлопай: ритм хлопками ───────────────────────────────

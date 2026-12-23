@@ -13,7 +13,7 @@ html,body{overscroll-behavior-y:contain;}
 
 :root{--bg:#f8fafc;--card:#fff;--text:#0f172a;--muted:#94a3b8;--border:#e2e8f0;
   --sl100:#f1f5f9;--sl200:#e2e8f0;--blue:#2563eb;--shadow:0 1px 4px rgba(0,0,0,.07);}
-[data-theme="dark"]{--bg:#0f172a;--card:#1e293b;--text:#f1f5f9;--muted:#64748b;
+[data-theme="dark"]{--bg:#0f172a;--card:#1e293b;--text:#f1f5f9;--muted:#b6c5d9;
   --border:#334155;--sl100:#334155;--sl200:#475569;}
 *{margin:0;padding:0;box-sizing:border-box;}
 body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
@@ -98,6 +98,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
   .instr-grid{grid-template-columns:1fr 1fr;}
   .hdr-title{font-size:14px;}
 }
+@media(max-width:480px){.hdr{flex-wrap:wrap}.instr-grid{grid-template-columns:minmax(0,1fr)}.icard-right{min-width:0;overflow-wrap:anywhere}}
 </style>
 </head>
 <body>
