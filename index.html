@@ -556,7 +556,7 @@ const T={
     tourReviewTitle:'Что подтянуть',tourReviewBody:'Здесь появляются термины и темы, которые пора повторить — подборка собирается автоматически по вашим результатам.',
     tourDataTitle:'Резервная копия',tourDataBody:'Весь прогресс хранится в этом браузере. Экспортируйте файл, чтобы не потерять его при смене устройства или очистке памяти.',
     tourAchTitle:'Достижения',tourAchBody:'За регулярные занятия и успехи открываются значки — их можно собрать все.',
-    tourGridTitle:'Разделы курса',tourGridBody:'Каждая карточка — отдельный тренажёр: теория, слух, ритм, диктанты и многое другое. Нажмите на любую, чтобы начать.',
+    tourGridTitle:'Разделы курса',tourGridBody:'Здесь выделена «Нотная грамота». Завершите тур, затем откройте эту карточку или выберите другой тренажёр.',
     m13:'ВКонтакте',m13d:'Написать автору во ВКонтакте — предложения, вопросы, отзывы',m13t:'Связь',
     m14:'Email',m14d:'vysockiy.mark98@mail.ru',m14t:'Связь',
     m1:'Нотная грамота',m1d:'Ноты, ключи, интервалы, построение на нотном стане',m1t:'Сольфеджио',
@@ -600,7 +600,7 @@ const T={
     tourReviewTitle:'What to review',tourReviewBody:'Terms and topics that are due for review show up here — the list is built automatically from your results.',
     tourDataTitle:'Backup',tourDataBody:'All your progress is stored in this browser. Export a file so you don\'t lose it if you switch devices or clear your data.',
     tourAchTitle:'Achievements',tourAchBody:'Regular practice and good results unlock badges — try to collect them all.',
-    tourGridTitle:'Course sections',tourGridBody:'Each card is a separate trainer: theory, ear training, rhythm, dictations, and more. Tap any card to get started.',
+    tourGridTitle:'Course sections',tourGridBody:'Music notation is highlighted. Finish the tour, then open this card or choose another trainer.',
     m13:'VKontakte',m13d:'Message the author on VKontakte — ideas, questions, feedback',m13t:'Contact',
     m14:'Email',m14d:'vysockiy.mark98@mail.ru',m14t:'Contact',
     m1:'Music Notation',m1d:'Notes, clefs, intervals, staff construction',m1t:'Solfège',
@@ -1214,7 +1214,7 @@ function buildTourSteps(){
   if(exportBtnEl)steps.push({el:exportBtnEl.closest('.data-card')||exportBtnEl,titleKey:'tourDataTitle',bodyKey:'tourDataBody'});
   const achCard=document.querySelector('.ach-card');
   if(achCard)steps.push({el:achCard,titleKey:'tourAchTitle',bodyKey:'tourAchBody'});
-  const grid=document.querySelector('.section .grid');
+  const grid=document.getElementById('m1')?.closest('.mcard');
   if(grid)steps.push({el:grid,titleKey:'tourGridTitle',bodyKey:'tourGridBody'});
   return steps;
 }

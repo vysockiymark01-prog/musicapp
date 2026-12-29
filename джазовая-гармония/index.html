@@ -241,6 +241,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
   justify-content:center;padding-bottom:4px;font-size:8px;font-weight:700;
   color:rgba(255,255,255,.5);transition:background .1s;
   user-select:none;-webkit-user-select:none;}
+.mini-b{color:#fff;font-size:10px;letter-spacing:-.4px;}
 .mini-b:hover{background:#1e3a8a;}
 .mini-b.selected{background:#1d4ed8;}
 .mini-b.given{background:#ca8a04;}
@@ -1144,7 +1145,26 @@ const WHITES=['C','D','E','F','G','A','B'];
 const BLACKS={'C#':1,'D#':2,'F#':4,'G#':5,'A#':6};
 const WW=34,BW=21,BH=66;
 
-function buildMiniPiano(givenNotes,selNotes,correctNotes,octaves,clickFn){
+// Сохраняем хроматические имена для звука и проверки. Для показа
+// вычисляем ступени терцового аккорда с учётом sus4, сексты и add9.
+function chordLabels(ex){
+  const letters='CDEFGAB';
+  const steps=({sus4:[0,3,4], '6':[0,2,4,5], add9:[0,2,4,8]})[ex.chord.id]||[0,2,4,6,8];
+  const names=new Map();
+  ex.correct.forEach(({note,octave},i)=>{
+    const index=letters.indexOf(ex.rootNote[0])+steps[i];
+    const letter=letters[index%7];
+    const writtenOct=ex.rootOctave+Math.floor(index/7);
+    const delta=(octave-writtenOct)*12+EX_NOTES.indexOf(note)-EX_NOTES.indexOf(letter);
+    const name=letter+(delta<0?'♭':'♯').repeat(Math.abs(delta));
+    names.set(note,{name,shift:writtenOct-octave});
+  });
+  return (note,octave)=>{
+    const label=names.get(note);
+    return (label?.name||note.replace('#','♯'))+(octave==null?'':String(octave+(label?.shift||0)));
+  };
+}
+function buildMiniPiano(givenNotes,selNotes,correctNotes,octaves,clickFn,label){
   let html=`<div class="mini-piano-wrap"><div class="mini-piano-inner">`;
   for(const oct of octaves){
     const octW=WW*7;
@@ -1158,7 +1178,7 @@ function buildMiniPiano(givenNotes,selNotes,correctNotes,octaves,clickFn){
       else if(correctNotes){if(isSel&&isCorr)cls+=' correct-hl';else if(isSel)cls+=' wrong-hl';else if(isCorr)cls+=' correct-hl';}
       else if(isSel)cls+=' selected';
       const cb=(!correctNotes&&!isGiven&&clickFn)?`onclick="${clickFn}('${n}',${oct})"`:'';
-      html+=`<div class="${cls}" style="width:${WW}px;" ${cb}>${n}</div>`;
+      html+=`<div class="${cls}" style="width:${WW}px;" ${cb}>${label(n)}</div>`;
     });
     Object.entries(BLACKS).forEach(([n,pos])=>{
       const left=(pos-1)*WW+WW*0.68;
@@ -1170,7 +1190,7 @@ function buildMiniPiano(givenNotes,selNotes,correctNotes,octaves,clickFn){
       else if(correctNotes){if(isSel&&isCorr)cls+=' correct-hl';else if(isSel)cls+=' wrong-hl';else if(isCorr)cls+=' correct-hl';}
       else if(isSel)cls+=' selected';
       const cb=(!correctNotes&&!isGiven&&clickFn)?`onclick="${clickFn}('${n}',${oct})"`:'';
-      html+=`<div class="${cls}" style="left:${left}px;top:0;position:absolute;width:${BW}px;height:${BH}px;" ${cb}></div>`;
+      html+=`<div class="${cls}" style="left:${left}px;top:0;position:absolute;width:${BW}px;height:${BH}px;" ${cb}>${label(n)}</div>`;
     });
     html+='</div>';
   }
@@ -1235,6 +1255,7 @@ function renderBuild(){
   const octaves=[];for(let o=4;o<=Math.max(maxOct,5);o++)octaves.push(o);
   const given=[{note:ex.rootNote,octave:ex.rootOctave}];
   const correctNotes=buildChecked?target:null;
+  const label=chordLabels(ex);
 
   let html=`<div class="ex-card">
     <div class="ex-task-label">${t('buildChord')}</div>
@@ -1245,18 +1266,16 @@ function renderBuild(){
   if(buildChecked)html+=`<div class="result-box show ${isOk?'ok':'err'}">${isOk?t('correct'):t('wrong')}</div>`;
 
   if(buildHint){
-    const ENHARMONIC={'C#':'Db','D#':'Eb','F#':'Gb','G#':'Ab','A#':'Bb'};
-    const noteName=n=>ENHARMONIC[n]?`${n}/${ENHARMONIC[n]}`:n;
-    const notesList=ex.correct.map(c=>noteName(c.note)).join(' — ');
+    const notesList=ex.correct.map(c=>label(c.note)).join(' — ');
     html+=`<div class="hint-box">💡 ${lang==='ru'?'Ноты аккорда':'Chord notes'}: <b>${notesList}</b></div>`;
   }
 
   html+='<div class="answer-chips">';
   if(buildSel.length===0)html+=`<span class="answer-placeholder">${t('selectNotes')}</span>`;
-  else buildSel.forEach(s=>{let cls='answer-chip';if(buildChecked)cls+=target.some(c=>c.note===s.note&&c.octave===s.octave)?' correct':' wrong';html+=`<span class="${cls}">${s.note}${s.octave}</span>`;});
+  else buildSel.forEach(s=>{let cls='answer-chip';if(buildChecked)cls+=target.some(c=>c.note===s.note&&c.octave===s.octave)?' correct':' wrong';html+=`<span class="${cls}">${label(s.note,s.octave)}</span>`;});
   html+='</div>';
 
-  html+=buildMiniPiano(given,buildSel,correctNotes,octaves,'buildPianoClick');
+  html+=buildMiniPiano(given,buildSel,correctNotes,octaves,'buildPianoClick',label);
 
   html+='<div class="ex-actions">';
   html+=`<button class="ex-btn primary" onclick="checkBuild()" ${!buildChecked&&buildSel.length===target.length?'':'disabled'}>${t('check')}</button>`;

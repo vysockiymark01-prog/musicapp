@@ -411,7 +411,161 @@ async function probe(p){
  await p.reload();assert.equal(await p.locator('.fcard').count(),total-1);
  console.log('OK favorites',total);
 
-}async function main(){
+}async function notationRegression(p) {
+  await p.setViewportSize({ width: 1024, height: 660 });
+  await p.goto(route(6));
+  await p.evaluate(() => {
+    for (const [idx, k] of KEYS.entries())
+      for (const type of ["min", "maj"]) {
+        selectKey(idx, type);
+        const row = [...document.querySelectorAll("#infoNotes .note-chip")];
+        const tonic = k[type].short.replace(/m$/, "");
+        if (
+          row.length !== 7 ||
+          row[0].textContent !== tonic ||
+          !row[0].classList.contains("root")
+        )
+          throw Error(tonic);
+        const wanted =
+          type === "min" ? [5, 6, 0, 1, 2, 3, 4] : [0, 1, 2, 3, 4, 5, 6];
+        if (row.some((n, i) => n.textContent !== k.notes[wanted[i]]))
+          throw Error("order " + tonic);
+      }
+  });
+  await p.goto(route(1));
+  await tap(p, "#constructionTab");
+  assert.deepEqual(
+    await p.evaluate(() => {
+      const spell = (rootNote, semitones, direction) => {
+        const target = addSemitones(
+          rootNote,
+          4,
+          direction === "up" ? semitones : -semitones,
+        );
+        postrCurrentEx = {
+          kind: "interval",
+          rootNote,
+          rootOctave: 4,
+          intervalName: "Малая терция",
+          target,
+          semitones,
+          direction,
+        };
+        return intervalSpelling(postrCurrentEx);
+      };
+      const cases = [
+        spell("E", 3, "down").name,
+        spell("D", 4, "up").name,
+        spell("B", 1, "up").name,
+        spell("C", 1, "down").name,
+      ];
+      spell("C", 3, "up");
+      postrShowHint();
+      const key = document.querySelector('.postr-black[onclick*="D#"]');
+      cases.push(
+        key.textContent,
+        document.querySelector(".postr-hint-box").textContent.includes("Ми♭"),
+      );
+      key.click();
+      cases.push(document.querySelector(".postr-answer-chip").textContent);
+      postrCheckAnswer();
+      cases.push(!!document.querySelector(".postr-result-box.success"));
+      return cases;
+    }),
+    ["До♯", "Фа♯", "До", "Си", "Ми♭", true, "Ми♭", true],
+  );
+  await p.goto(route(12));
+  await tap(p, "#mtExercises");
+  assert.deepEqual(
+    await p.evaluate(() => {
+      const labels = (rootNote, id) => {
+        const chord = JAZZ_CHORDS.find((x) => x.id === id);
+        buildEx = {
+          rootNote,
+          rootOctave: 4,
+          chord,
+          correct: getChordNotes(rootNote, chord.intervals, 4),
+        };
+        buildHint = true;
+        renderBuild();
+        return document.querySelector("#exContent .hint-box b").textContent;
+      };
+      const result = [
+        labels("C", "dim7"),
+        labels("D", "maj7"),
+        labels("C", "add9"),
+        labels("C", "m7"),
+      ];
+      for (const n of ["D#", "G", "A#"]) {
+        const key = [...document.querySelectorAll("#exContent [onclick]")].find(
+          (b) => b.getAttribute("onclick").includes("('" + n + "',4)"),
+        );
+        result.push(key.textContent);
+        key.click();
+      }
+      result.push(
+        [...document.querySelectorAll(".answer-chip")]
+          .map((c) => c.textContent)
+          .join(" "),
+      );
+      checkBuild();
+      result.push(!!document.querySelector(".result-box.ok"));
+      return result;
+    }),
+    [
+      "C — E♭ — G♭ — B♭♭",
+      "D — F♯ — A — C♯",
+      "C — E — G — D",
+      "C — E♭ — G — B♭",
+      "E♭",
+      "G",
+      "B♭",
+      "E♭4 G4 B♭4",
+      true,
+    ],
+  );
+  await p.goto(route(4));
+  await p.evaluate(() => {
+    for (grade of Object.keys(GRADE_CFG))
+      for (const ts of getG().timeSigs) {
+        startMelodic();
+        mEx.timeSig = ts;
+        melodicClear();
+        const measure = () => {
+          const svg = document.querySelector("#mStaffArea svg");
+          return [
+            svg.getAttribute("viewBox"),
+            svg.getBoundingClientRect().height,
+            document.querySelector("#mPiano").getBoundingClientRect().top,
+          ].join();
+        };
+        const before = measure();
+        for (const act of [
+          () => mPianoClick(60),
+          () => mPianoClick(60),
+          melodicUndo,
+          () => mAddRest(getG().minDur),
+          melodicClear,
+        ]) {
+          act();
+          if (measure() !== before) throw Error("unstable " + grade + " " + ts);
+        }
+      }
+  });
+  await p.goto(route(0));
+  await tap(p, "#tourBtn");
+  const count = await p.locator(".tour-dot").count();
+  for (let i = 1; i < count; i++) await tap(p, "#tourNextBtn");
+  assert(
+    await p.evaluate(
+      () =>
+        tourSteps[tourIndex].el ===
+        document.querySelector("#m1").closest(".mcard"),
+    ),
+  );
+  console.log("OK minor scales, intervals, jazz, staff geometry, tour");
+}
+async function main(){
  const b=await chromium.launch({channel:'chrome',args:['--mute-audio']});
  try{const p=await setup(b);
  await sweep(p);console.log('OK 18 pages');
@@ -420,6 +574,6 @@ async function probe(p){
  const result=await races(p);
  assert.deepEqual(result,{quotes:[true,false,false,true],toQuiz:true,toBuild:true,late:0});
  const fresh=await setup(b);
- await probe(fresh);}finally{await b.close()}
+ await probe(fresh);await notationRegression(await setup(b));}finally{await b.close()}
 }
 main().catch(e=>{console.error(e);process.exitCode=1});

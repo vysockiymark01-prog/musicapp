@@ -1481,6 +1481,7 @@ html,body{overscroll-behavior-y:contain;}
             color: rgba(255,255,255,.55);
             transition: background .1s;
         }
+        .postr-black { color: #fff; letter-spacing: -.3px; }
         .postr-black:hover { background: #1e3a8a; }
         .postr-black.selected { background: #1d4ed8; }
         .postr-black.given { background: #ca8a04; }
@@ -5089,6 +5090,19 @@ function dtGlyph(it, x, y0, color){
             return (t.notesLong[note] || note) + ' ' + (t.octavesLong[octave] || octave);
         }
 
+        // Ступень определяет букву и октаву, высота клавиши — знак альтерации.
+        function intervalSpelling(ex) {
+            const letters = 'CDEFGAB';
+            // Тритон без уточнения трактуем как увеличенную кварту.
+            const steps = [0,1,1,2,2,3,3,4,5,5,6,6,7][ex.semitones];
+            const index = letters.indexOf(ex.rootNote) + (ex.direction === 'down' ? -steps : steps);
+            const letter = letters[(index + 7) % 7];
+            const octave = ex.rootOctave + Math.floor(index / 7);
+            const delta = (ex.target.octave - octave) * 12 + NOTES.indexOf(ex.target.note) - NOTES.indexOf(letter);
+            const name = TRANSLATIONS[lang].notesLong[letter] + (delta < 0 ? '♭' : '♯').repeat(Math.abs(delta));
+            return {name, octave};
+        }
+
         function intervalLabel(name) {
             return lang === 'en' ? (INTERVAL_EN[name] || name) : name;
         }
@@ -5172,13 +5186,14 @@ function dtGlyph(it, x, y0, color){
 
         // ── Mini piano renderer ──────────────────────────────────
         // givenNotes: [{note, octave}], selectedNotes: [{note, octave}], correctNotes: [{note, octave}]|null
-        function buildMiniPiano(givenNotes, selectedNotes, correctNotes, octaveRange, flatNotes = []) {
+        function buildMiniPiano(givenNotes, selectedNotes, correctNotes, octaveRange, flatNotes = [], interval = null) {
             const whites = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
             const blackOffsets = { 'C#': 1, 'D#': 2, 'F#': 4, 'G#': 5, 'A#': 6 };
             const ww = 36; // white key width
             const bw = 22; // black key width
 
             function keyLbl(n) {
+                if (interval && n === interval.target.note) return intervalSpelling(interval).name;
                 if (flatNotes.includes(n)) return lang === 'ru' ? (FLAT_NAMES_RU[n] || n) : (FLAT_NAMES_EN[n] || n);
                 return TRANSLATIONS[lang].notes[n] || n;
             }
@@ -5386,7 +5401,8 @@ function dtGlyph(it, x, y0, color){
                 html += '<div class="postr-hint-box show">';
                 html += `<b>${t.hintAnswer}</b> `;
                 if (ex.kind === 'interval') {
-                    html += noteLabel(ex.target.note, ex.target.octave);
+                    const spelled = intervalSpelling(ex);
+                    html += spelled.name + ' ' + (t.octavesLong[spelled.octave] || spelled.octave);
                 } else if (ex.kind === 'chord') {
                     { const _cfn = getChordFlatNotes(ex.rootNote, ex.intervals);
                       html += ex.targets.map(n => displayScaleNote(n.note, _cfn) + ' ' + (TRANSLATIONS[lang].octavesLong[n.octave] || n.octave)).join(', '); }
@@ -5436,7 +5452,8 @@ function dtGlyph(it, x, y0, color){
                                 .some(c => c.note === a.note && c.octave === a.octave);
                             cls += isCorr ? ' correct' : ' wrong';
                         }
-                        const noteName = (ex.kind === 'scale' || ex.kind === 'chord') ? displayScaleNote(a.note, _scaleFn) : (t.notesLong[a.note] || a.note);
+                        const noteName = ex.kind === 'interval' && a.note === ex.target.note ? intervalSpelling(ex).name
+                            : (ex.kind === 'scale' || ex.kind === 'chord') ? displayScaleNote(a.note, _scaleFn) : (t.notesLong[a.note] || a.note);
                         html += `<div class="${cls}">${noteName}</div>`;
                     });
                 }
@@ -5445,7 +5462,7 @@ function dtGlyph(it, x, y0, color){
                 // Piano — for downward intervals the target can fall in octave 3
                 const octaveRange = ex.kind === 'scale' ? [4, 5]
                     : (ex.kind === 'interval' && ex.direction === 'down') ? [3, 4] : [4, 5];
-                html += buildMiniPiano(givenNotes, postrUserAnswer, postrChecked || postrHintShown ? correctNotes : null, octaveRange, _scaleFn);
+                html += buildMiniPiano(givenNotes, postrUserAnswer, postrChecked || postrHintShown ? correctNotes : null, octaveRange, _scaleFn, ex.kind === 'interval' ? ex : null);
 
             } else {
                 // Key signatures: multiple choice

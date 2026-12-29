@@ -1011,6 +1011,11 @@ function drawStaffSVG(notes,clef,timeSig,keyInfo,opts={}){
 function renderStaffArea(elId,notes,clef,timeSig,keyInfo,opts={}){
   const el=document.getElementById(elId);
   if(!el)return;
+  // Резервируем весь диктант с первой ноты до показа ответа.
+  if(elId==='mStaffArea'||elId==='rStaffArea'){
+    const {bars,minDur}=getG();
+    opts={forceBars:bars,forceBarW:Math.max(100,Math.ceil(20*timeSig/minDur)),...opts};
+  }
   el.innerHTML=drawStaffSVG(notes,clef,timeSig,keyInfo,opts);
 }
 

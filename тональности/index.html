@@ -605,7 +605,9 @@ function showInfo(idx,type){
   document.getElementById('infoSigns').textContent=signsText;
   // notes
   const notesEl=document.getElementById('infoNotes');
-  notesEl.innerHTML=k.notes.map((n,i)=>
+  // Натуральный минор начинается с VI ступени параллельного мажора.
+  const scale=isMaj?k.notes:k.notes.slice(5).concat(k.notes.slice(0,5));
+  notesEl.innerHTML=scale.map((n,i)=>
     `<span class="note-chip${i===0?' root':''}">${n}</span>`
   ).join('');
   // relations
