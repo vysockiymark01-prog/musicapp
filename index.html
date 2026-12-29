@@ -277,6 +277,10 @@ html.tour-open,html.tour-open body{overflow:hidden;overscroll-behavior:none;}
   </div>
 </div>
 
+<div class="data-card" id="studioLinks">
+  <div class="data-card-title" id="studioTitle">Учебный кабинет</div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,119px),1fr));gap:8px;margin-top:12px" id="studioNav"></div>
+</div>
 <div class="data-card">
   <div class="data-card-title" id="profileTitle">🎓 Мой класс</div>
   <div class="data-card-desc" id="profileDesc">Выберите класс — модули с заданиями будут сразу открываться на нужном уровне.</div>
@@ -347,7 +351,7 @@ html.tour-open,html.tour-open body{overflow:hidden;overscroll-behavior:none;}
 
 <div class="ach-card">
   <div class="ach-top">
-    <span class="ach-title" id="achTitle">🏅 Достижения</span>
+    <span class="ach-title" id="achTitle" tabindex="-1">🏅 Достижения</span>
     <span class="ach-count" id="achCount">0 / 8</span>
   </div>
   <div class="ach-grid" id="achGrid"></div>
@@ -618,6 +622,13 @@ const T={
   }
 };
 function applyLang(){
+  document.getElementById('studioTitle').textContent=lang==='ru'?'Учебный кабинет':'Study room · RU';
+  document.getElementById('studioNav').innerHTML=[
+    ['start','Диагностика знаний','Assessment'],['review','Работа над ошибками','Review mistakes'],
+    ['exam','Музыкальный экзамен','Music exam'],['score','Интерактивная партитура','Interactive score'],
+    ['teacher','Режим преподавателя','Teacher mode'],['lessons','Методический кабинет','Lesson plans'],
+    ['events','Концертная афиша','Concerts'],['awards','Достижения','Achievements']
+  ].map(([key,ru,en])=>`<a class="hbtn" style="white-space:normal;justify-content:center;text-align:center;text-transform:none;text-decoration:none;font-size:13px;min-height:48px;padding:10px 5px;background:var(--sl100);color:var(--text);border:1px solid var(--border)" href="./studio/index.html#${key}">${lang==='ru'?ru:en}</a>`).join('');
   document.documentElement.lang=lang;
   const L=T[lang];
   const ids=['hdrTitle','hdrSub','sec1Title','sec2Title','sec3Title','sec4Title','sec5Title',
@@ -988,6 +999,10 @@ const ACHIEVEMENTS=[
   {id:'solfege-streak',icon:'🎶',ru:'Чистый слух',en:'Perfect pitch streak',
     descRu:'20 упражнений подряд без ошибок в сольфеджио',descEn:'20 exercises in a row without mistakes in solfeggio',
     check:()=>{try{return (JSON.parse(localStorage.getItem('musicapp_solfege_stats')||'{}').bestStreak||0)>=20;}catch(e){return false;}}},
+  ...[['diagnosed','📋','Первая диагностика','First assessment'],['perfect','🏆','Экзамен без ошибок','Perfect exam'],['fixed','🎯','Исправлена ошибка','Mistake corrected'],['played','🎵','Партитура прослушана','Score completed']].map(([id,icon,ru,en])=>({
+    id,icon,ru,en,descRu:'Учебный кабинет',descEn:'Study room',
+    check:()=>{try{return !!JSON.parse(localStorage.musicapp_studio_v1).badges[id]}catch{return false}}
+  })),
 ];
 function renderAchievements(){
   const unlocked=ACHIEVEMENTS.filter(a=>a.check());

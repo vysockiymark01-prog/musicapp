@@ -1,8 +1,11 @@
-const CACHE = 'muzgramota-v63';
+const CACHE = 'muzgramota-v64';
 
 // Критические файлы с ASCII-путями — кэшируются через addAll (всё-или-ничего),
 // поэтому здесь только то, без чего приложение не откроется вообще.
 const PRECACHE = [
+  '/musicapp/studio/index.html',
+  '/musicapp/studio/studio.css',
+  '/musicapp/studio/studio.js',
   '/musicapp/',
   '/musicapp/index.html',
   '/musicapp/manifest.json',
